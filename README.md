@@ -108,4 +108,4 @@ Supabase. There is no server of its own: the browser talks to Supabase, and the
 database enforces the rules.
 
 [docs/design.md](docs/design.md) explains the decisions and what I would change
-next. Built with [Claude Code](https://claude.com/claude-code) as a coding agent.
+next.
