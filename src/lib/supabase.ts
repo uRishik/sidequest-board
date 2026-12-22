@@ -5,6 +5,14 @@ const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
 
 export const isConfigured = Boolean(url && key)
 
+/** A request with no answer by now fails, so it can be retried or explained. */
+const PATIENCE_MS = 8000
+
+const fetchWithLimit: typeof fetch = (input, init) =>
+  fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(PATIENCE_MS) })
+
 export const supabase = createClient(url ?? 'http://localhost', key ?? 'missing', {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+  global: { fetch: fetchWithLimit },
+  db: { retry: false }, // TanStack Query decides when to retry
 })

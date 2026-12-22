@@ -13,7 +13,7 @@ const asErrorLike = (error: unknown): ErrorLike =>
 export function isConnectionError(error: unknown): boolean {
   if (isAuthRetryableFetchError(error)) return true
   const { message = '', status } = asErrorLike(error)
-  return status === 0 || /failed to fetch|networkerror|load failed|fetch failed/i.test(message)
+  return status === 0 || /failed to fetch|networkerror|load failed|fetch failed|timed out/i.test(message)
 }
 
 export const hasCode = (error: unknown, code: string) => asErrorLike(error).code === code

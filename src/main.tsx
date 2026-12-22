@@ -13,7 +13,7 @@ const client = new QueryClient({
     queries: {
       staleTime: 30_000,
       // Only a lost connection is worth retrying; a refusal will not change.
-      retry: (count, error) => count < 2 && isConnectionError(error),
+      retry: (count, error) => count < 1 && isConnectionError(error),
     },
   },
 })

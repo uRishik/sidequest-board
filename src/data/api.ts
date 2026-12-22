@@ -80,7 +80,9 @@ export async function fetchTags(table: TagTable): Promise<Tag[]> {
 }
 
 export async function createTag(table: TagTable, tag: Pick<Tag, 'id' | 'name' | 'color'>): Promise<void> {
-  await supabase.from(table).insert(tag).throwOnError()
+  const { error } = await supabase.from(table).insert(tag)
+  // The same id twice is our own retry. The same name twice is a real conflict.
+  if (error && !(hasCode(error, '23505') && error.message.includes('_pkey'))) throw error
 }
 
 export async function updateTag(table: TagTable, id: string, patch: Partial<Pick<Tag, 'name' | 'color'>>): Promise<void> {
