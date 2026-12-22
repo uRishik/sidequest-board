@@ -5,72 +5,63 @@ import { IconButton } from '@/components/Button'
 import type { SampleBoard } from '@/data/types'
 import type { Point } from '@/features/board/deal'
 import { makeSampleBoard } from '@/features/board/sample'
+import { useGaze } from '@/features/cast/gaze'
 import { useTheme } from '@/lib/theme'
 import { Finish } from './Finish'
-import { InTheBox } from './InTheBox'
-import { Lid } from './Lid'
-import { liftLid } from './liftLid'
+import { Opening } from './Opening'
+import { Posters } from './Posters'
 import { Story } from './Story'
 import { TwoTabs } from './TwoTabs'
 
 const LINKS = [['#play', 'How it plays'], ['#box', 'In the box'], ['#tabs', 'Two tabs']]
 
-/** The buttons that lead to the board. Each says which element it was, so the page can lift off from there. */
+/** The buttons that lead to the board. */
 export interface WaysIn {
+  /** This guest already has a board, so there is nothing to deal. */
+  played: boolean
   /** False while the guest session is still being opened. */
   ready: boolean
+  /** The tiles fly out of the element it is given. */
   onDeal: (from: Element) => void
-  onStartEmpty: (from: Element) => void
-  /** Only for a guest who already has a board. */
-  onReturn?: (from: Element) => void
-}
-
-interface HomeProps {
-  ready: boolean
-  onDeal: (board: SampleBoard, from: Point) => void
   onStartEmpty: () => void
-  onReturn?: () => void
+  onReturn: () => void
 }
 
-/** The way in: a board game that is unpacked as the page scrolls. */
-export function Home({ ready, onDeal, onStartEmpty, onReturn }: HomeProps) {
+interface HomeProps extends Omit<WaysIn, 'onDeal'> {
+  onDeal: (board: SampleBoard, from: Point) => void
+}
+
+/** The front door. Everyone who opens the link starts here. */
+export function Home({ onDeal, ...rest }: HomeProps) {
   const [sample] = useState(makeSampleBoard)
   const { theme, toggle } = useTheme('home')
+  useGaze()
 
   const waysIn: WaysIn = {
-    ready,
+    ...rest,
     onDeal: (from) => {
       const { left, top, width, height } = from.getBoundingClientRect()
-      liftLid(from)
       onDeal(sample, { x: left + width / 2, y: top + height / 2 })
     },
-    onStartEmpty: (from) => {
-      liftLid(from)
-      onStartEmpty()
-    },
-    onReturn: onReturn && ((from) => {
-      liftLid(from)
-      onReturn()
-    }),
   }
 
   return (
-    <div className="home relative">
-      <header className="ground-lid absolute inset-x-0 top-0 z-10 !bg-transparent">
+    <div className="home">
+      <header className="home-bar">
         <div className="home-width flex h-18 items-center gap-1">
           <Brand />
           <nav aria-label="On this page" className="ml-auto flex max-md:hidden">
-            {LINKS.map(([href, text]) => <a key={href} href={href} className="rounded-lg px-3 py-2 text-md font-medium hover:bg-ink/10">{text}</a>)}
+            {LINKS.map(([href, text]) => <a key={href} href={href} className="rounded-lg px-3 py-2 text-md font-semibold hover:bg-ink/10">{text}</a>)}
           </nav>
-          <IconButton label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'} className="max-md:ml-auto" onClick={toggle}>
-            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+          <IconButton label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'} className="!text-ink max-md:ml-auto" onClick={toggle}>
+            {theme === 'dark' ? <Sun size={19} strokeWidth={2.4} /> : <Moon size={19} strokeWidth={2.4} />}
           </IconButton>
         </div>
       </header>
       <main>
-        <Lid sample={sample} {...waysIn} />
+        <Opening sample={sample} {...waysIn} />
         <Story sample={sample} />
-        <InTheBox theme={theme} onToggleTheme={toggle} />
+        <Posters theme={theme} onToggleTheme={toggle} />
         <TwoTabs />
         <Finish {...waysIn} />
       </main>

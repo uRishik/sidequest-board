@@ -1,99 +1,85 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/rubik';
+@import '@fontsource/dela-gothic-one/latin-400.css';
+@import './features/cast/cast.css' layer(components);
 @import './features/home/home.css' layer(components);
 
 /* ---------------------------------------------------------------------------
    Design tokens
 
-   The board is a table, columns are trays set into it, and tasks are tiles
-   with real thickness. Depth always means "you can pick this up or press it",
-   so only tiles, member tokens and the primary button have an edge.
-   Everything else is flat.
+   The board is a table, columns are trays on it, and tasks are tiles with real
+   thickness. Depth always means "you can pick this up or press it", so only
+   tiles, member tokens and the primary button have an edge. Everything else is
+   flat paper. Strong colour is kept for column heads and the cast.
    --------------------------------------------------------------------------- */
 
 :root {
   color-scheme: light;
-  --table: #e8eeff;
-  --tray: #cfdbf8;
-  --tray-lip: #a7bdec;
-  --tray-base: #ffffff;
-  --tray-paint: 30%;
-  --lip-paint: 72%;
-  --paper: #ffffff;
-  --paper-edge: #e2b13a;
+  --table: #eceeff;
+  --tray: #dcdffb;
+  --tray-lip: #c0c5f0;
   --card: #ffffff;
-  --card-rim: #dbe5f9;
-  --card-edge: #94abe0;
-  --field: #eef3fd;
-  --link: #2456dd;
-  --line: #c6d3ef;
-  --lift: rgb(26 34 80 / 0.34);
-  --scrim: rgb(26 34 80 / 0.4);
-  --focus: #2f62f0;
+  --card-rim: #e3e5fb;
+  --card-edge: #b4baea;
+  --field: #f0f1ff;
+  --link: #2a3fe0;
+  --line: #cdd1f3;
+  --lift: rgb(21 18 58 / 0.34);
+  --scrim: rgb(21 18 58 / 0.45);
+  --focus: #2f4bff;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --table: #171c3d;
-  --tray: #0f1329;
-  --tray-lip: #060817;
-  --tray-base: #101531;
-  --tray-paint: 22%;
-  --lip-paint: 50%;
-  --paper: #4b579c;
-  --paper-edge: #2e3872;
-  --card: #363f73;
-  --card-rim: #4d5996;
-  --card-edge: #252d5e;
-  --field: #2a3266;
-  --link: #a9c1ff;
-  --line: #4d5996;
-  --lift: rgb(3 4 14 / 0.65);
-  --scrim: rgb(6 8 23 / 0.62);
-  --focus: #8fb0ff;
+  --table: #15123a;
+  --tray: #211d52;
+  --tray-lip: #37327a;
+  --card: #322d70;
+  --card-rim: #453f8c;
+  --card-edge: #0d0a2a;
+  --field: #2b2763;
+  --link: #a9b6ff;
+  --line: #4a4492;
+  --lift: rgb(5 3 20 / 0.7);
+  --scrim: rgb(8 6 28 / 0.66);
+  --focus: #ffc21f;
 }
 
 /* Tiles bring their own ink, so they read the same on any ground. */
-:root, .tile { --ink: #1a2250; --ink-2: #434d7a; --ink-3: #566090; }
-:root[data-theme='dark'], [data-theme='dark'] .tile { --ink: #eef1fb; --ink-2: #b8c1e2; --ink-3: #aeb8de; }
+:root, .tile { --ink: #15123a; --ink-2: #45426f; --ink-3: #5b5886; }
+:root[data-theme='dark'], [data-theme='dark'] .tile { --ink: #f4f3ff; --ink-2: #c8c5ee; --ink-3: #b3afe2; }
 
-/* Lit up, for playing pieces and for the score track on a dark ground. Too
-   light to carry text, so never used behind any. */
+/* Cut paper: the colours of the columns, the cast and the home page. The same
+   in both themes. --on is the ink that reads on top. */
+[data-paper] { --on: #15123a; --check: #fff; }
+[data-paper='yellow'] { --cut: #ffc21f; }
+[data-paper='pink'] { --cut: #ff9ccd; }
+[data-paper='green'] { --cut: #16c784; }
+[data-paper='tomato'] { --cut: #ff4b33; }
+[data-paper='sky'] { --cut: #8fd0ff; }
+[data-paper='white'] { --cut: #ffffff; }
+[data-paper='cobalt'] { --cut: #2f4bff; --on: #ffffff; --check: #2f4bff; }
+[data-paper='ink'] { --cut: #15123a; --on: #ffffff; }
+:root [data-paper] .glyph.glyph[data-tone] { --tone: currentColor; }
+
+/* For pieces that carry no text: the score track and the confetti. */
 .bright, .bright [data-tone] {
-  &[data-tone='red'] { --tone: #ff4d6d; }
+  &[data-tone='red'] { --tone: #ff4b33; }
   &[data-tone='orange'] { --tone: #ff7d3b; }
-  &[data-tone='green'] { --tone: #22c485; }
+  &[data-tone='green'] { --tone: #16c784; }
   &[data-tone='teal'] { --tone: #14b8c9; }
-  &[data-tone='blue'] { --tone: #4a86ff; }
+  &[data-tone='blue'] { --tone: #4a63ff; }
   &[data-tone='plum'] { --tone: #a963f5; }
-  &[data-tone='pink'] { --tone: #ff5fb0; }
+  &[data-tone='pink'] { --tone: #ff7fbe; }
 }
-
-/* Painted tables. Each sets the inks and trays that read well on it. */
-.ground-sky { --table: #c4e4ff; --tray: #a6cdf2; --tray-lip: #82b3e2; background: var(--table); [data-theme='dark'] & { --table: #1a2350; --tray: #0f1533; --tray-lip: #060a1f; } }
-.ground-lid {
-  --table: #ffc933; --ink: #1a2250; --ink-2: #3a3a4a; --focus: #1a2250;
-  --field: #f0ba24; --ink-3: #5c4d1c; --logo: #1a2250; --logo-edge: #0a0f33; --logo-ink: #ffc933;
-  background: var(--table); color: var(--ink);
-  [data-theme='dark'] & { --table: #232a5c; --ink: #ffd257; --ink-2: #d3d9f3; --focus: #ffd257; --field: #323b78; --ink-3: #aeb8de; --logo: initial; --logo-edge: initial; --logo-ink: initial; }
-}
-.ground-cobalt {
-  --table: #2c3cc9; --tray: #2331a8; --tray-lip: #1b2788; --ink: #ffffff; --ink-2: #dce2ff; --focus: #ffd257;
-  background: var(--table); color: var(--ink);
-  [data-theme='dark'] & { --table: #2733a6; --tray: #1d2782; --tray-lip: #151d68; }
-}
-.ground-pink {
-  --table: #ffcbe1; --ink: #1a2250; --ink-2: #4b3558; --window-edge: #e58fb8; --focus: #1a2250;
-  background: var(--table); color: var(--ink);
-  [data-theme='dark'] & { --table: #572653; --ink: #ffe3f1; --ink-2: #f0c5de; --window-edge: #321432; --focus: #ffd257; }
-}
-.ground-night { --table: #151a42; --field: #2a3266; --ink-3: #aeb8de; --ink: #ffffff; --ink-2: #c6cdf0; --focus: #ffd257; background: var(--table); color: var(--ink); [data-theme='dark'] & { --table: #0e1230; } }
 
 @theme inline {
   --font-sans: 'Rubik Variable', ui-sans-serif, system-ui, sans-serif;
   --color-*: initial;
   --color-table: var(--table);
+  --font-poster: 'Dela Gothic One', 'Rubik Variable', ui-sans-serif, system-ui, sans-serif;
   --color-tray: var(--tray);
+  --color-tray-lip: var(--tray-lip);
   --color-card: var(--card);
   --color-field: var(--field);
   --color-ink: var(--ink);
@@ -120,21 +106,26 @@
   --text-xl--line-height: 28px;
   --text-3xl: 32px;
   --text-3xl--line-height: 36px;
-  --text-hero: clamp(72px, 10vw, 156px);
-  --text-hero--line-height: 0.84;
+  --text-display: clamp(40px, 5.6vw, 92px);
+  --text-display--line-height: 0.98;
+  --text-hero: clamp(54px, 11vw, 188px);
+  --text-hero--line-height: 0.92;
 }
 
 /* One set of player colours for labels, teammates, statuses and due dates.
    tone: solid piece; tone-soft + tone-text: readable chip in either theme. */
 [data-tone='red']    { --tone: #d12f4f; --tone-soft: #fbe3e7; --tone-text: #b3203f; }
 [data-tone='orange'] { --tone: #be5600; --tone-soft: #ffe8d3; --tone-text: #9a4300; }
-[data-tone='yellow'] { --tone: #ffc933; --tone-soft: #fff0c2; --tone-text: #7a5600; }
+[data-tone='yellow'] { --tone: #ffc21f; --tone-soft: #fff0c2; --tone-text: #7a5600; }
 [data-tone='green']  { --tone: #11845a; --tone-soft: #d6f3e4; --tone-text: #0c6b46; }
 [data-tone='teal']   { --tone: #0b7c88; --tone-soft: #d3f1f3; --tone-text: #0a6670; }
 [data-tone='blue']   { --tone: #2f62f0; --tone-soft: #e0e8ff; --tone-text: #1f4bc6; }
 [data-tone='plum']   { --tone: #9340c8; --tone-soft: #f2e3fb; --tone-text: #7a2bab; }
 [data-tone='pink']   { --tone: #c72a88; --tone-soft: #fce3f1; --tone-text: #a81f74; }
 [data-tone='slate']  { --tone: #5b678c; --tone-soft: var(--field); --tone-text: var(--ink-2); }
+
+/* Status shapes on a plain ground: yellow and cobalt need more contrast there. */
+.glyph[data-tone='yellow'] { --tone: #a87400; }
 
 [data-theme='dark'] {
   & [data-tone='red']    { --tone-soft: #5a2440; --tone-text: #ffb3c0; }
@@ -145,10 +136,9 @@
   & [data-tone='blue']   { --tone-soft: #1c2c7c; --tone-text: #b3c7ff; }
   & [data-tone='plum']   { --tone-soft: #4a2f70; --tone-text: #dfb3f8; }
   & [data-tone='pink']   { --tone-soft: #572a58; --tone-text: #ffb0da; }
-  /* Outlined status shapes need a lighter line on dark trays. */
-  & .glyph[data-tone='slate'] { --tone: #8b97c4; }
-  & .glyph[data-tone='blue']  { --tone: #6f95ff; }
-  & .glyph[data-tone='plum']  { --tone: #c07be8; }
+  & .glyph[data-tone='yellow'] { --tone: #ffc21f; }
+  & .glyph[data-tone='blue'] { --tone: #8397ff; }
+  & .glyph[data-tone='pink'] { --tone: #ff9ccd; }
 }
 
 @layer base {
@@ -165,26 +155,28 @@
   button:not(:disabled), label[for], select { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   ::placeholder { color: var(--ink-3); opacity: 1; }
-  ::selection { background: #ffc933; color: #1a2250; }
+  p { text-wrap: pretty; }
+  ::selection { background: #ffc21f; color: #15123a; }
   textarea { resize: none; }
   * { scrollbar-width: thin; scrollbar-color: var(--tray-lip) transparent; }
 }
 
 @layer components {
-  /* Every column is painted in the colour of its status. */
-  .tray, .tab-now {
-    background: color-mix(in oklab, var(--paint, var(--tray)) var(--tray-paint), var(--tray-base));
-    transition: background-color 120ms, box-shadow 120ms;
-    &[data-tone='slate'] { --paint: #7f93c9; }
-    &[data-tone='blue'] { --paint: #4a86ff; }
-    &[data-tone='plum'] { --paint: #a963f5; }
-    &[data-tone='green'] { --paint: #22c485; }
-  }
-  .tray { border-radius: 18px; box-shadow: inset 0 3px 0 color-mix(in oklab, var(--paint) var(--lip-paint), var(--tray-base)); }
+  /* Posters, column heads and the logo. Everything else is Rubik. */
+  .poster-type { font-family: var(--font-poster); font-weight: 400; letter-spacing: -0.02em; text-wrap: balance; }
+
+  /* Colour belongs to the head of a column. The tray below it stays quiet. */
+  .tray { overflow: clip; background: var(--tray); border-radius: 16px; transition: box-shadow 120ms, background-color 120ms; }
+  .column-head { display: flex; flex-shrink: 0; align-items: center; gap: 9px; height: 46px; padding-inline: 16px; background: var(--cut); color: var(--on); @media (max-width: 767px) { height: 40px; } }
+  .tab-now { background: var(--cut); color: var(--on); }
   /* The tray a held tile would drop into. */
-  .tray[data-target='true'] {
-    background: color-mix(in oklab, var(--paint) calc(var(--tray-paint) + 20%), var(--tray-base));
-    box-shadow: inset 0 0 0 3px var(--tone);
+  .tray[data-target='true'] { background: color-mix(in oklab, var(--cut) 26%, var(--tray)); box-shadow: 0 0 0 3px var(--cut); }
+
+  /* Whoever stands under a column fills what the tray leaves free, and ducks when there is no room. */
+  .bystander {
+    position: relative; flex: 1 1 0; min-height: 0; margin-bottom: -24px; container-type: size; overflow: clip; pointer-events: none;
+    & .face { --tall: min(118cqh, 400px); position: absolute; left: 50%; bottom: calc(var(--tall) * -0.16); height: var(--tall); translate: -50%; transition: translate 300ms ease-in; }
+    @container (max-height: 150px) { & .face { translate: -50% 110%; } }
   }
 
   /* Task tile: rises on hover, sinks when pressed. */
@@ -215,7 +207,7 @@
   [data-dealing] li { position: relative; z-index: 1; }
 
   .btn-primary {
-    --face: #ffc933; --edge: #c48a00; --text: #1a2250; --hover: #ffd257;
+    --face: #ffc21f; --edge: #c78a00; --text: #15123a; --hover: #ffd052;
     background: var(--face);
     color: var(--text);
     box-shadow: 0 3px 0 var(--edge);
@@ -226,11 +218,13 @@
     &:disabled { background: var(--field); color: var(--ink-3); box-shadow: none; }
   }
 
-  /* On a yellow or pink ground the main button has to be dark to stand out. */
-  :root:not([data-theme='dark']) .btn-ink { --face: #1a2250; --edge: #0a0f33; --text: #ffffff; --hover: #2a3474; }
+  /* On a bright ground the main button has to be dark to stand out. */
+  :root:not([data-theme='dark']) .btn-ink, [data-paper='yellow'].poster .btn-ink { --face: #15123a; --edge: #000; --text: #ffffff; --hover: #2b2763; }
 
-  /* Above the board, below the tiles that are being dealt onto it. */
-  .lid { position: fixed; inset: 0; z-index: 0; border-radius: 0 0 48px 48px; pointer-events: none; }
+  /* The cut between the two pages: see lib/curtain.ts. Once open it lies above
+     the board and below the tiles that are being dealt onto it. */
+  .curtain { position: fixed; inset: 0; z-index: 80; overflow: clip; pointer-events: none; &[data-open] { z-index: 0; } }
+  .curtain i { position: absolute; top: 0; width: calc(25% + 1px); height: 100%; background: var(--cut); transform-origin: 0 0; }
 
   .confetti {
     position: fixed; inset: 0; z-index: 70; overflow: hidden; pointer-events: none;
@@ -241,7 +235,7 @@
     background: var(--tone);
     color: #ffffff;
     box-shadow: 0 2px 0 color-mix(in oklab, var(--tone), black 32%);
-    &[data-tone='yellow'] { color: #1a2250; }
+    &[data-tone='yellow'] { color: #15123a; }
   }
 
   .overlay-in[data-state='open'] { animation: fade-in 160ms ease-out; }

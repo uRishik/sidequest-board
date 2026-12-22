@@ -4,11 +4,11 @@ type Theme = 'light' | 'dark'
 
 /**
  * Colours the browser's own bar on phones to match the top of each screen.
- * Must match .ground-lid and .ground-cobalt in index.css.
+ * Must match --table in index.css and the first sheet of the opening.
  */
 const BAR = {
-  home: { light: '#ffc933', dark: '#232a5c' },
-  board: { light: '#2c3cc9', dark: '#2733a6' },
+  home: { light: '#ffc21f', dark: '#15123a' },
+  board: { light: '#eceeff', dark: '#15123a' },
 }
 
 /** public/theme.js sets the starting theme before the first paint. */

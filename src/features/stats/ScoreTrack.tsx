@@ -34,7 +34,7 @@ export function ScoreTrack({ tasks, overdueOnly, onToggleOverdue }: ScoreTrackPr
             key={key}
             data-tone={STATUS_TONES[status]}
             style={{ flexGrow: grow }}
-            className={`max-w-full basis-0 rounded-[3px] transition-colors duration-300 ${status === 'todo' ? 'bg-tray shadow-[inset_0_2px_0_var(--tray-lip)]' : 'bg-tone'}`}
+            className={`max-w-full basis-0 rounded-[3px] transition-colors duration-300 ${status === 'todo' ? 'bg-tray-lip' : 'bg-tone'}`}
           />
         ))}
       </div>

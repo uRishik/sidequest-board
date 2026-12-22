@@ -1,7 +1,8 @@
 import { useEffect, useState, type RefObject } from 'react'
 import clsx from 'clsx'
-import { STATUS_TONES, StatusGlyph } from '@/components/glyphs'
+import { StatusGlyph } from '@/components/glyphs'
 import { STATUSES, STATUS_NAMES, type Status } from '@/data/types'
+import { STATUS_PAPER } from '@/features/cast/moods'
 
 interface ColumnTabsProps {
   scroller: RefObject<HTMLDivElement | null>
@@ -32,9 +33,9 @@ export function ColumnTabs({ scroller }: ColumnTabsProps) {
           key={status}
           type="button"
           aria-current={status === current}
-          data-tone={STATUS_TONES[status]}
+          data-paper={status === current ? STATUS_PAPER[status] : undefined}
           onClick={() => scroller.current?.querySelector(`[data-column="${status}"]`)?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })}
-          className={clsx('flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium whitespace-nowrap', status === current ? 'tab-now text-ink' : 'text-ink-2')}
+          className={clsx('flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium whitespace-nowrap', status === current ? 'tab-now' : 'text-ink-2')}
         >
           <StatusGlyph status={status} size={13} className="max-[359px]:hidden" />
           {STATUS_NAMES[status]}

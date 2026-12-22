@@ -1,33 +1,41 @@
+import { useState, type CSSProperties } from 'react'
 import { Button } from '@/components/Button'
 import type { Color } from '@/data/types'
+import { Face } from '@/features/cast/Face'
+import { TEAM, type Mood } from '@/features/cast/moods'
 import type { WaysIn } from './Home'
-import { Pawn } from './Pawn'
 
-/** Who is standing at the end of the page, left to right, with the nearest one last. */
-const CROWD: { tone: Color; x: number; y: number; size: number }[] = [
-  { tone: 'teal', x: 80, y: 186, size: 1.9 },
-  { tone: 'orange', x: 262, y: 176, size: 1.7 },
-  { tone: 'pink', x: 432, y: 190, size: 2.1 },
-  { tone: 'green', x: 768, y: 190, size: 2.1 },
-  { tone: 'plum', x: 938, y: 176, size: 1.7 },
-  { tone: 'red', x: 1120, y: 186, size: 1.9 },
-  { tone: 'blue', x: 600, y: 214, size: 2.9 },
+/** Who is standing at the end of the page, left to right. The middle ones stand in front. */
+const CROWD: { color: Color; mood: Mood; size: number }[] = [
+  { color: 'teal', mood: 'awake', size: 0.78 },
+  { color: 'red', mood: 'unsure', size: 0.9 },
+  { color: 'green', mood: 'surprised', size: 0.84 },
+  { color: 'blue', mood: 'awake', size: 1.12 },
+  { color: 'yellow', mood: 'unsure', size: 1 },
+  { color: 'plum', mood: 'awake', size: 0.86 },
+  { color: 'orange', mood: 'surprised', size: 0.94 },
+  { color: 'pink', mood: 'unsure', size: 0.8 },
 ]
 
-/** The last word, and one more way in. */
-export function Finish({ ready, onDeal, onReturn }: Pick<WaysIn, 'ready' | 'onDeal' | 'onReturn'>) {
+/** The last word, and one more way in. Reach for the button and the whole crowd cheers up. */
+export function Finish({ played, ready, onDeal, onReturn }: Pick<WaysIn, 'played' | 'ready' | 'onDeal' | 'onReturn'>) {
+  const [hoping, setHoping] = useState(false)
   return (
-    <section aria-labelledby="finish-title" className="ground-night overflow-hidden">
-      <div className="home-width pt-24 text-center lg:pt-36">
-        <h2 id="finish-title" className="home-title">Everyone is waiting for you</h2>
-        <Button variant="primary" className="mt-9 h-13 px-7 text-md" disabled={!ready} onClick={(event) => (onReturn ?? onDeal)(event.currentTarget)}>
-          {onReturn ? 'Take me back' : 'Deal me in'}
+    <section aria-labelledby="finish-title" data-paper="ink" className="finish">
+      <div className="home-width relative z-10 text-center">
+        <h2 id="finish-title" className="poster-type text-display mx-auto max-w-[12ch]">Everyone is waiting for you</h2>
+        <Button
+          variant="primary" className="mt-9 h-14 px-8 text-lg" disabled={!played && !ready}
+          onPointerEnter={() => setHoping(true)} onPointerLeave={() => setHoping(false)} onFocus={() => setHoping(true)} onBlur={() => setHoping(false)}
+          onClick={(event) => (played ? onReturn() : onDeal(event.currentTarget))}
+        >
+          {played ? 'Take me back' : 'Deal me in'}
         </Button>
-        <svg viewBox="0 0 1200 215" aria-hidden className="crowd bright">
-          {CROWD.map(({ tone, x, y, size }) => (
-            <g key={tone} transform={`translate(${x} ${y}) scale(${size})`}><g className="crowd-pawn"><Pawn tone={tone} /></g></g>
-          ))}
-        </svg>
+      </div>
+      <div aria-hidden className="crowd">
+        {CROWD.map(({ color, mood, size }, n) => (
+          <div key={color} style={{ '--size': size, '--n': n } as CSSProperties}><Face mood={hoping ? (n % 3 ? 'pleased' : 'starry') : mood} look={TEAM[color]} /></div>
+        ))}
       </div>
     </section>
   )

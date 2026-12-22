@@ -3,8 +3,10 @@ import clsx from 'clsx'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { STATUS_TONES, StatusGlyph } from '@/components/glyphs'
+import { StatusGlyph } from '@/components/glyphs'
 import { STATUS_NAMES, type Status, type Tag, type Task } from '@/data/types'
+import { Face } from '@/features/cast/Face'
+import { COLUMN_CAST, STATUS_PAPER } from '@/features/cast/moods'
 import { QuickAdd } from './QuickAdd'
 import { TaskCard } from './TaskCard'
 
@@ -43,7 +45,11 @@ export function Column(props: ColumnProps) {
   const { setNodeRef } = useDroppable({ id: status })
   const list = useRef<HTMLUListElement>(null)
   const name = STATUS_NAMES[status]
+  const cast = COLUMN_CAST[status]
   const justDone = status === 'done' && tasks.some((t) => t.id === landedId)
+
+  // Everyone wakes up when a task is picked up, and holds their breath when it is over their column.
+  const mood = justDone ? 'starry' : isTarget ? 'surprised' : dragging && cast.mood === 'asleep' ? 'awake' : cast.mood
 
   return (
     <section
@@ -52,15 +58,15 @@ export function Column(props: ColumnProps) {
       data-column={status}
       className={clsx('flex min-h-0 flex-col max-md:w-[84vw] max-md:shrink-0', !dragging && 'max-md:snap-center')}
     >
-      <div data-tone={STATUS_TONES[status]} data-target={isTarget} className="tray flex max-h-full min-h-0 flex-col">
-        <header className="flex items-center gap-2 px-4 pt-3 pb-2">
+      <div data-paper={STATUS_PAPER[status]} data-target={isTarget} className="tray flex max-h-full min-h-0 flex-col">
+        <header className="column-head">
           <StatusGlyph key={justDone ? landedId : undefined} status={status} size={17} className={justDone ? 'stamp' : undefined} />
-          <h2 className="text-md font-semibold">{name}</h2>
-          <span className="ml-auto text-base font-medium text-ink-2 tabular-nums">{hidden > 0 ? `${tasks.length} of ${tasks.length + hidden}` : tasks.length}</span>
+          <h2 className="poster-type text-md">{name}</h2>
+          <span className="ml-auto text-md font-bold tabular-nums">{hidden > 0 ? `${tasks.length} of ${tasks.length + hidden}` : tasks.length}</span>
         </header>
 
         <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
-          <ul ref={list} className="relative flex min-h-0 flex-col gap-3 overflow-x-hidden overflow-y-auto px-2.5 pt-1 pb-3">
+          <ul ref={list} className="relative flex min-h-0 flex-col gap-3 overflow-x-hidden overflow-y-auto px-2.5 pt-3 pb-3">
             {tasks.map((task) => (
               <SortableCard key={task.id} task={task} landed={task.id === landedId} onOpen={onOpen} onKey={onCardKey}>
                 <TaskCard task={task} members={members} labels={labels} />
@@ -84,6 +90,7 @@ export function Column(props: ColumnProps) {
           onDetails={onDetails}
         />
       </div>
+      <div aria-hidden className="bystander"><Face mood={mood} look={cast.look} /></div>
     </section>
   )
 }

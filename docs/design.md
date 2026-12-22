@@ -2,37 +2,43 @@
 
 ## The look
 
-The board is a table, columns are trays set into it, and tasks are tiles with
-real thickness. One rule holds it together: **depth means you can pick it up or
-press it**. Tiles, teammate tokens and the main button have an edge. Everything
-else is flat.
+A die shows several of its faces at once. So does a cubist portrait. That is the
+whole idea: the board stays a game, with tasks as tiles you can pick up, and the
+people around the table are cut-paper faces seen from the front and the side at
+the same time.
 
-- **The home page is a game box.** The first screen is the lid, with a track, a
-  die that rolls and a hand of five real tiles. Scrolling unpacks the rest: one
-  task followed across the board, the parts laid out on the table, two tabs that
-  stay in step. Press the button and the lid lifts off while the tiles are dealt
-  onto the board. Those are the tasks a new guest starts with.
-- **Built from the real thing.** The tiles, due dates and score track on the home
-  page are the same components the board uses, so the two cannot drift apart.
-- **Every table has its own color.** Yellow lid, sky, cobalt, pink, night. Text
-  and buttons take their colors from the table they lie on.
-- **Columns are painted by status**, in the same colors as the score track, so a
-  task's place reads from across the room.
-- **One color, one meaning on the board.** Yellow means act: the main button and
+- **One face, twenty-one pieces, six moods.** There is one drawing in the project.
+  A mood is a list of positions, one for each side of a die, and changing it
+  slides the same pieces into a new portrait. There are no image files and no
+  animation library.
+- **The faces do a job.** To Do wakes up when a task is picked up, the column
+  under a held task looks surprised, and Done sees stars after a drop. It is the
+  same information the highlighted tray gives, told a second way, so nothing is
+  lost for someone who cannot see it. They stand only where a column leaves room
+  and never take a click.
+- **Six flat papers, and the art never dims.** Yellow, cobalt, pink, green, tomato
+  and sky are the same in both themes. Only the table behind them changes: white
+  and lavender by day, ink by night.
+- **Color belongs to the head of a column.** Each status has one, used on the board,
+  in the progress track and all through the home page. Trays and tiles stay quiet, so
+  the work is easier to read than the decoration.
+- **Depth means you can pick it up or press it.** Tiles, teammate tokens and the
+  main button have an edge. Everything else is flat paper.
+- **One color, one meaning on the tiles.** Yellow means act: the main button and
   tasks due today. The interface keeps red for late tasks, so the sample's bug
   label is orange.
 - **Quiet by default.** Normal priority shows no icon on a card, because an icon
   on every card says nothing. High priority is a solid die face, so it reads
   without color too. Each status has its own shape for the same reason.
-- **Trays are as tall as their content.** Four full-height slabs made an
-  empty board look heavier than a full one.
-- **One typeface**, Rubik, whose soft corners match the tiles. Weight and size do
-  the work, not extra fonts.
-- **Motion answers the hand.** A held tile swings with the direction of travel,
-  the tray below it lights up, and the tile settles when it lands, with confetti
-  if that was Done. On the home page things move when it opens, when it scrolls or
-  when you touch them, and never in a loop. People who ask their system for less
-  motion get none.
+- **Two typefaces.** Dela Gothic One for posters, column names and the logo, Rubik for
+  everything you read or type.
+- **The home page is edited like a film.** The opening ends on yellow and the story
+  begins on it. Four strips of paper cover the page when you press the button, and
+  each folds up into the head of its own column. The tiles that are dealt are the ones
+  the face was holding, and they are the tasks a new guest starts with.
+- **Motion answers the hand.** Eyes follow the pointer, a held tile swings with the
+  direction of travel, and things move when you scroll or touch them, never in a loop.
+  People who ask their system for less motion get none.
 
 Every pair of text and background passes WCAG AA in both themes, and the browser
 tests check that on every push.
@@ -88,6 +94,11 @@ would need its own security.
 **A saved session is never replaced.** If a returning guest's session cannot be
 refreshed, for example offline, the app shows an error with a retry. Quietly
 signing in a new guest would swap their board for an empty one.
+
+**The home page and the board have separate addresses.** The first version showed
+the home page only to people without a board, so anyone who came back never saw it
+again. Now `/` is always the home page and `/board` is always the board, and links
+to a task from before that still open.
 
 **The tests run against a real database.** `supabase/local` answers the requests
 this app makes with a real Postgres and the project's own migrations. The browser

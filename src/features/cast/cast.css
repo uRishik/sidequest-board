@@ -1,0 +1,11 @@
+/* The cast. Pieces are placed by an inline transform (moods.ts); this file
+   only says how they travel. Nobody moves unless something happened. */
+
+.face {
+  display: block; overflow: visible; pointer-events: none;
+  & g { transform-box: view-box; transform-origin: 0 0; }
+}
+.piece { transition: transform 620ms calc(var(--n) * 9ms) cubic-bezier(0.3, 1.35, 0.45, 1); }
+.piece :is(path, circle) { transition: fill 320ms; }
+/* gaze.ts says how far to look, from -1 to 1. */
+.pupil { transform: translate(calc(var(--look-x, 0) * 13px), calc(var(--look-y, 0) * 10px)); transition: transform 140ms ease-out; }

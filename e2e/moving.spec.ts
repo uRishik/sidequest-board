@@ -83,12 +83,28 @@ test('two tabs of the same guest stay in step', async ({ board, context }) => {
   await board.dealSample()
   await board.settle()
   const second = await context.newPage()
-  await second.goto('/')
+  await second.goto('/board')
   await expect(second.locator('[data-card]')).toHaveCount(11)
   await second.waitForTimeout(500) // time to join the live channel
   await board.card('Boss fight').focus()
   await board.page.keyboard.press('Shift+ArrowRight')
   await expect(second.getByRole('region', { name: 'In Review' })).toContainText('Boss fight music')
+})
+
+test('whoever stands under a column reacts to the task that is held over it', async ({ board, page }) => {
+  await board.dealSample()
+  const mood = (column: 'To Do' | 'Done') => board.column(column).locator('.face')
+  await expect(mood('To Do')).toHaveAttribute('data-mood', 'asleep')
+  const [from, to] = [(await board.card('Boss fight').boundingBox())!, (await board.card('Pick a name').boundingBox())!]
+  await page.mouse.move(from.x + 60, from.y + 20)
+  await page.mouse.down()
+  await page.mouse.move(to.x + 60, to.y + 24, { steps: 15 })
+  await expect(mood('To Do')).toHaveAttribute('data-mood', 'awake')
+  await expect(mood('Done')).toHaveAttribute('data-mood', 'surprised')
+  await page.mouse.up()
+  await expect(mood('Done')).toHaveAttribute('data-mood', 'starry')
+  await expect(mood('Done')).toHaveAttribute('data-mood', 'pleased')
+  await expect(mood('To Do')).toHaveAttribute('data-mood', 'asleep')
 })
 
 test('finishing a task throws confetti, reopening it does not', async ({ board, page }) => {

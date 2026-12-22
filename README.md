@@ -1,10 +1,10 @@
 # Sidequest
 
-A task board that handles like a board game. Tasks are tiles you pick up, swing
-across the table and drop into a column. Open it and you have your own private
-board, with nothing to sign up for.
+A task board with an audience. Tasks are tiles you pick up, swing across the
+table and drop into a column, and a cast of cut-paper faces watches you do it.
+Open it and you have your own private board, with nothing to sign up for.
 
-![The home page: a game track, a die to roll and a hand of task tiles](docs/home.png)
+![The home page: a cut-paper face with a die on its head, holding a hand of task tiles](docs/home.png)
 
 ![Dragging a task between columns](docs/drag.png)
 
@@ -25,9 +25,12 @@ project's own schema and security rules, so it starts empty every time.
 
 ## What it does
 
-- **A home page you can play with.** Roll the die, follow one task across the
-  board as you scroll, then let the page deal you a board to start from. The logo
-  brings you back to it.
+- **A home page you can play with.** Roll the die to rearrange the face, follow
+  one task across the board as you scroll, then let the page deal you a board to
+  start from. The link always opens here, and the board has its own address,
+  `/board`.
+- **Someone under every column.** To Do is asleep until you pick a task up, the
+  column you are over holds its breath, and Done sees stars when you finish one.
 - **Four columns** (To Do, In Progress, In Review, Done) with drag and drop by
   mouse, touch or keyboard. Order inside a column is saved too.
 - **Guest boards.** The first visit creates an anonymous Supabase user. Row
@@ -103,7 +106,7 @@ check runs once a day.
 | `supabase/tests` | Database tests |
 | `supabase/local` | The in-memory stand-in for Supabase behind the demo and the tests |
 | `src/data` | Everything that talks to Supabase, and the optimistic updates |
-| `src/features` | Home page, board, task panel, filters, team and progress track |
+| `src/features` | Home page, the cast, board, task panel, filters, team and progress track |
 | `src/components` | Buttons, menus, tokens and other shared pieces |
 | `src/lib` | Ordering, dates, errors and other plain functions |
 | `e2e` | Browser tests |

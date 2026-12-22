@@ -2,9 +2,9 @@ import clsx from 'clsx'
 import type { Priority, Status } from '@/data/types'
 
 export const STATUS_TONES: Record<Status, string> = {
-  todo: 'slate',
+  todo: 'yellow',
   in_progress: 'blue',
-  in_review: 'plum',
+  in_review: 'pink',
   done: 'green',
 }
 
@@ -15,7 +15,7 @@ export function StatusGlyph({ status, size = 16, className }: { status: Status; 
       {status === 'done' ? (
         <>
           <circle cx="8" cy="8" r="8" fill="var(--tone)" />
-          <path d="m4.6 8.3 2.3 2.3 4.6-5" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="m4.6 8.3 2.3 2.3 4.6-5" stroke="var(--check, #fff)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
         </>
       ) : (
         <>
@@ -54,10 +54,10 @@ export function PriorityDie({ priority, size = 16 }: { priority: Priority; size?
 export function Logo({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden style={{ flexShrink: 0 }}>
-      <rect x="2" y="5" width="28" height="26" rx="7" fill="var(--logo-edge, #c48a00)" />
-      <rect x="2" y="1" width="28" height="26" rx="7" fill="var(--logo, #ffc933)" />
-      <path d="M20.5 7.5h-6a3.25 3.25 0 0 0 0 6.5h3a3.25 3.25 0 0 1 0 6.5h-6" fill="none" stroke="var(--logo-ink, #1a2250)" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="21.5" cy="7.5" r="3" fill="var(--logo-ink, #1a2250)" />
+      <rect x="2" y="5" width="28" height="26" rx="7" fill="var(--logo-edge, #c78a00)" />
+      <rect x="2" y="1" width="28" height="26" rx="7" fill="var(--logo, #ffc21f)" />
+      <path d="M20.5 7.5h-6a3.25 3.25 0 0 0 0 6.5h3a3.25 3.25 0 0 1 0 6.5h-6" fill="none" stroke="var(--logo-ink, #15123a)" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="21.5" cy="7.5" r="3" fill="var(--logo-ink, #15123a)" />
     </svg>
   )
 }

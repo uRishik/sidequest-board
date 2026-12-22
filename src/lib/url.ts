@@ -1,16 +1,26 @@
 import { useMemo, useSyncExternalStore } from 'react'
 
 /**
- * The open task and the filters live in the query string, so a reload, the
- * back button and a bookmark all restore what was on screen.
+ * Two pages: the home page at / and the board at /board. The open task and the
+ * filters live in the board's query string, so a reload, the back button and a
+ * bookmark all restore what was on screen.
  */
+const BOARD = '/board'
 
-let search = window.location.search
+/** Before the board had its own address, its links looked like /?task=. */
+const OLD_LINK = /[?&](task|q|priority|assignee|label|due)=/
+
+if (window.location.pathname !== BOARD && OLD_LINK.test(window.location.search)) {
+  window.history.replaceState(null, '', BOARD + window.location.search)
+}
+
+const read = () => window.location.pathname + window.location.search
+let address = read()
 const listeners = new Set<() => void>()
 const notify = () => listeners.forEach((listener) => listener())
 
 window.addEventListener('popstate', () => {
-  search = window.location.search
+  address = read()
   notify()
 })
 
@@ -19,20 +29,14 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener)
 }
 
-export function useSearch(): URLSearchParams {
-  const current = useSyncExternalStore(subscribe, () => search)
-  return useMemo(() => new URLSearchParams(current), [current])
-}
+const useAddress = () => useSyncExternalStore(subscribe, () => address)
+const queryOf = (from: string) => from.split('?')[1] ?? ''
 
-/** `push` adds a history entry (opening a task); `replace` does not (typing a search). */
-export function updateSearch(edit: (params: URLSearchParams) => void, mode: 'push' | 'replace' = 'replace') {
-  const params = new URLSearchParams(search)
-  edit(params)
-  const next = params.size ? `?${params}` : ''
-  if (next === search) return
-  search = next
+function go(next: string, mode: 'push' | 'replace') {
+  if (next === address) return
+  address = next
   try {
-    window.history[`${mode}State`](null, '', next || window.location.pathname)
+    window.history[`${mode}State`](null, '', next)
   } catch {
     // Safari limits how often a page may do this. The screen still updates;
     // only the address bar lags behind.
@@ -40,6 +44,18 @@ export function updateSearch(edit: (params: URLSearchParams) => void, mode: 'pus
   notify()
 }
 
-/** The home page, reached from the board. The back button returns too. */
-export const openHome = () => updateSearch((p) => p.set('home', ''), 'push')
-export const closeHome = () => updateSearch((p) => p.delete('home'))
+export const useOnBoard = () => useAddress().split('?')[0] === BOARD
+export const openHome = () => go('/', 'push')
+export const openBoard = () => go(BOARD, 'push')
+
+export function useSearch(): URLSearchParams {
+  const query = queryOf(useAddress())
+  return useMemo(() => new URLSearchParams(query), [query])
+}
+
+/** `push` adds a history entry (opening a task); `replace` does not (typing a search). */
+export function updateSearch(edit: (params: URLSearchParams) => void, mode: 'push' | 'replace' = 'replace') {
+  const params = new URLSearchParams(queryOf(address))
+  edit(params)
+  go(BOARD + (params.size ? `?${params}` : ''), mode)
+}

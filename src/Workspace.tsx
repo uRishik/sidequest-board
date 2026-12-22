@@ -21,6 +21,8 @@ import { NewTaskDialog } from '@/features/task/NewTaskDialog'
 import { TaskPanel } from '@/features/task/TaskPanel'
 import { TagManager } from '@/features/team/TagManager'
 import { TeamTokens } from '@/features/team/TeamTokens'
+import { useGaze } from '@/features/cast/gaze'
+import { changeScene } from '@/lib/curtain'
 import { explain } from '@/lib/errors'
 import { isTyping } from '@/lib/keyboard'
 import { bottomPosition } from '@/lib/ordering'
@@ -49,6 +51,7 @@ export function Workspace({ dealtFrom, startAdding }: WorkspaceProps) {
   const create = useCreateTask()
   const { filters, setFilters, clearFilters } = useFilters()
   const { theme, toggle: toggleTheme } = useTheme('board')
+  useGaze()
   const [popup, setPopup] = useState<Popup | null>(null)
   const [adding, setAdding] = useState<Status | null>(startAdding ? 'todo' : null)
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -103,9 +106,9 @@ export function Workspace({ dealtFrom, startAdding }: WorkspaceProps) {
 
   return (
     <>
-      <header className="ground-cobalt shrink-0">
+      <header className="shrink-0">
         <div className="mx-auto flex max-w-[1720px] flex-wrap items-center gap-x-6 gap-y-2 px-4 pt-3.5 pb-3 md:px-6">
-          <Brand onOpen={openHome} />
+          <Brand onOpen={() => void changeScene(openHome)} />
           {ready && tasks.length > 0 && (
             <div className="order-last flex w-full min-w-0 lg:order-none lg:w-auto lg:flex-1">
               <ScoreTrack tasks={tasks} overdueOnly={filters.due === 'overdue'} onToggleOverdue={() => setFilters({ due: filters.due === 'overdue' ? null : 'overdue' })} />

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
-import { BoardPage, expect, test } from './board'
+import type { Page } from '@playwright/test'
+import { expect, test } from './board'
 
 /** WCAG 2.2 AA, plus the rule that spoken names contain the visible text. */
 const WCAG = {
@@ -8,32 +9,45 @@ const WCAG = {
 }
 
 for (const colorScheme of ['light', 'dark'] as const) {
-  test(`no accessibility problems in the ${colorScheme} theme`, async ({ browser, baseURL }) => {
-    const page = await (await browser.newContext({ baseURL, colorScheme, viewport: { width: 1280, height: 800 } })).newPage()
-    const board = new BoardPage(page)
-    const check = async (screen: string) => {
+  test.describe(`no accessibility problems in the ${colorScheme} theme`, () => {
+    test.use({ colorScheme })
+
+    const check = async (page: Page, screen: string) => {
       await page.waitForTimeout(400) // colours are only final once animations end
       const { violations } = await new AxeBuilder({ page }).options(WCAG).analyze()
       expect(violations.map((v) => `${v.id}: ${v.nodes[0]!.html}`), screen).toEqual([])
     }
 
-    await page.goto('/')
-    await expect(board.button('Deal a sample board')).toBeEnabled()
-    await check('welcome')
-    await board.dealSample()
-    await check('board')
-    await board.card('Save file').click()
-    await expect(page.getByText('Reproduced it')).toBeVisible()
-    await check('panel')
-    await page.keyboard.press('Escape')
-    await page.keyboard.press('n')
-    await check('new task')
-    await page.keyboard.press('Escape')
-    await board.button('Manage team').click()
-    await check('team')
-    await page.keyboard.press('Escape')
-    await page.getByPlaceholder('Search tasks').fill('zzz')
-    await check('no matches')
+    test('on the home page, whatever the die says', async ({ board, page }) => {
+      await page.addInitScript(() => { Math.random = () => 0 }) // each roll is one more than the last
+      await page.goto('/')
+      await expect(board.button('Deal a sample board')).toBeEnabled()
+      await page.waitForTimeout(1500) // the opening scene
+      await check(page, 'two')
+      for (const says of ['Three', 'Four', 'Five', 'Six', 'One']) {
+        await board.button('Roll the die').click()
+        await expect(page.locator('.opening output')).toContainText(says)
+        await page.waitForTimeout(500)
+        await check(page, says)
+      }
+    })
+
+    test('on the board', async ({ board, page }) => {
+      await board.dealSample()
+      await check(page, 'board')
+      await board.card('Save file').click()
+      await expect(page.getByText('Reproduced it')).toBeVisible()
+      await check(page, 'panel')
+      await page.keyboard.press('Escape')
+      await page.keyboard.press('n')
+      await check(page, 'new task')
+      await page.keyboard.press('Escape')
+      await board.button('Manage team').click()
+      await check(page, 'team')
+      await page.keyboard.press('Escape')
+      await page.getByPlaceholder('Search tasks').fill('zzz')
+      await check(page, 'no matches')
+    })
   })
 }
 
@@ -71,8 +85,8 @@ test.describe('on a phone', () => {
   test('the die on the home page can be tapped', async ({ board, page }) => {
     await page.goto('/')
     await board.button('Roll the die').tap()
-    const result = page.locator('main output').first()
-    await expect(result).toHaveText(/spaces?\.$/)
+    const result = page.locator('.opening output')
+    await expect(result).not.toBeEmpty()
     const button = (await board.button('Start with an empty one').boundingBox())!
     expect((await result.boundingBox())!.y, 'clear of the text above').toBeGreaterThanOrEqual(button.y + button.height)
   })

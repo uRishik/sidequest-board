@@ -35,6 +35,7 @@ export class BoardPage {
   async startEmpty() {
     await this.page.goto('/')
     await this.button('Start with an empty one').click()
+    await expect(this.page.getByPlaceholder('What needs doing?')).toBeFocused()
   }
 
   /** Resolves once nothing is left to save or read. */

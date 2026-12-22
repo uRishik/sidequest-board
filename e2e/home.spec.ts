@@ -1,22 +1,49 @@
 import { expect, test } from './board'
 
-test('the pawn walks as far as the die says', async ({ board, page }) => {
+test('the link opens the home page, also for someone who already has a board', async ({ board, page }) => {
+  await board.dealSample()
+  await board.settle()
   await page.goto('/')
-  const pawn = page.locator('svg [data-tone="blue"].pawn-in')
-  await expect(pawn).toBeVisible()
-  await page.waitForTimeout(2600) // the first three spaces are walked without asking
-  const before = (await pawn.boundingBox())!.x
-  await board.button('Roll the die').click()
-  await expect(page.locator('main output').first()).toHaveText(/^(One|Two|Three|Four|Five|Six) spaces?\.$/)
-  expect((await pawn.boundingBox())!.x).toBeGreaterThan(before + 20)
+  await expect(page.getByRole('heading', { name: 'Your move' })).toBeVisible()
+  await expect(board.button('Deal a sample board')).toHaveCount(0)
+  await board.button('Open your board').click()
+  await expect(page.locator('[data-card]')).toHaveCount(11)
+  await expect(page).toHaveURL('/board')
+  await board.reload()
+  await expect(page).toHaveURL('/board')
+})
+
+test('links to a task from before the board had its own address still work', async ({ board, page }) => {
+  await board.dealSample()
+  await board.card('Save file').click()
+  await expect(page).toHaveURL(/\/board\?task=/)
+  await board.settle()
+  await page.goto(page.url().replace('/board?', '/?'))
+  await expect(page.getByRole('dialog')).toContainText('Save file is lost')
+  await expect(page).toHaveURL(/\/board\?task=/)
+})
+
+test('every roll of the die makes a different face, and says which', async ({ board, page }) => {
+  await page.goto('/')
+  const face = page.locator('.opening .face')
+  const says = page.locator('.opening output')
+  let before = await face.getAttribute('data-mood')
+  for (let roll = 0; roll < 4; roll++) {
+    await board.button('Roll the die').click()
+    await expect(face).not.toHaveAttribute('data-mood', before!)
+    await expect(says).toHaveText(/^(One|Two|Three|Four|Five|Six)\. /)
+    before = await face.getAttribute('data-mood')
+  }
 })
 
 test('a task moves through all four columns as the page scrolls', async ({ page }) => {
   await page.goto('/')
-  const lit = page.locator('.story-tray[data-target="true"]')
-  for (const [step, column] of [['Write it down', 'To Do'], ['Pick it up', 'In Progress'], ['Pass it round', 'In Review'], ['Put it down', 'Done']] as const) {
-    await page.getByRole('heading', { name: step }).evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }))
-    await expect(lit).toHaveText(new RegExp(`^\\s*${column}`))
+  const story = page.locator('section.story')
+  for (const [at, title, mood] of [[0.05, 'Write it down', 'asleep'], [0.4, 'Pick it up', 'awake'], [0.6, 'Pass it round', 'unsure'], [0.95, 'Put it down', 'pleased']] as const) {
+    await story.evaluate((e, part) => scrollBy({ top: e.getBoundingClientRect().top + (e.clientHeight - innerHeight) * part, behavior: 'instant' }), at)
+    await expect(story.locator('li[data-now="true"]')).toContainText(title)
+    await expect(story.locator('.face')).toHaveAttribute('data-mood', mood)
+    await expect(page.getByRole('heading', { name: title })).toBeInViewport({ ratio: 1 })
   }
 })
 
@@ -24,37 +51,41 @@ test('the board can also be dealt from the end of the page', async ({ board, pag
   await page.goto('/')
   await board.button('Deal me in').click()
   await expect(page.locator('[data-card]')).toHaveCount(11)
-  await expect(page.locator('.lid')).toHaveCount(0)
+  await expect(page.locator('.curtain')).toHaveCount(0)
   await expect(board.card('Let players remap')).toBeInViewport({ ratio: 1 })
 })
 
 test('the logo leads to the home page, and back to the same board', async ({ board, page }) => {
   await board.dealSample()
-  for (const back of [() => board.button('Back to your board').click(), () => page.goBack()]) {
+  for (const back of [() => board.button('Open your board').click(), () => page.goBack()]) {
     await board.button('Sidequest').click()
     await expect(page.getByRole('heading', { name: 'Your move' })).toBeVisible()
-    await expect(board.button('Deal a sample board')).toHaveCount(0)
     await back()
     await expect(page.locator('[data-card]')).toHaveCount(11)
   }
 })
 
-test('nothing on the home page is cut off at any width', async ({ page }) => {
+test('nothing on the home page is cut off or covered at any width', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Your move' })).toBeVisible()
-  for (const width of [320, 390, 600, 768, 1024, 1440, 1920]) {
-    await page.setViewportSize({ width, height: 860 })
+  for (const [width, height] of [[320, 640], [390, 780], [600, 860], [768, 1024], [844, 390], [1024, 768], [1280, 640], [1440, 860], [1920, 1080], [2560, 1300]] as const) {
+    await page.setViewportSize({ width, height })
     await page.waitForTimeout(100)
-    const cut = await page.evaluate(() => [
-      ...(document.documentElement.scrollWidth > innerWidth ? ['the page'] : []),
-      // The board in the story slides past on purpose.
-      ...[...document.querySelectorAll('.home :is(h1, h2, h3, p, a, button, kbd, output, .flat-die, .window)')]
-        .filter((e) => !e.closest('.story-board') && e.getBoundingClientRect().width > 0)
-        .filter((e) => e.getBoundingClientRect().right > innerWidth + 1 || e.getBoundingClientRect().left < -1)
-        .map((e) => e.textContent || e.className),
-    ])
-    expect(cut, `at ${width} pixels`).toEqual([])
+    const faults = await page.evaluate(() => {
+      const box = (e: Element) => e.getBoundingClientRect()
+      const name = (e: Element) => e.textContent || e.className
+      const text = [...document.querySelectorAll('.home :is(h1, h2, h3, p, a, button, output, .window)')].filter((e) => !e.closest('.hand, .story-tile') && box(e).width > 0)
+      const die = box(document.querySelector('.on-head')!)
+      return [
+        ...(document.documentElement.scrollWidth > innerWidth ? ['the page scrolls sideways'] : []),
+        ...text.filter((e) => box(e).right > innerWidth + 1 || box(e).left < -1).map((e) => `cut off: ${name(e)}`),
+        ...[...document.querySelectorAll('.opening .words :is(h2, p, button)')]
+          .filter((e) => box(e).right > die.left && box(e).bottom > die.top)
+          .map((e) => `under the die: ${name(e)}`),
+      ]
+    })
+    expect(faults, `at ${width} by ${height}`).toEqual([])
   }
 })
 
@@ -62,8 +93,8 @@ test('with reduced motion nothing flies, and everything still works', async ({ b
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await board.button('Roll the die').click()
-  await expect(page.locator('main output').first()).toHaveText(/spaces?\.$/)
+  await expect(page.locator('.opening output')).toHaveText(/^(One|Two|Three|Four|Five|Six)\. /)
   await board.button('Deal a sample board').click()
   await expect(page.locator('[data-card]')).toHaveCount(11)
-  expect(await page.locator('.lid, .confetti, [data-dealing]').count()).toBe(0)
+  expect(await page.locator('.curtain, .confetti, [data-dealing]').count()).toBe(0)
 })
