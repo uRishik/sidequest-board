@@ -1,12 +1,16 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { notifyManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Tooltip } from 'radix-ui'
 import { Toaster } from 'sonner'
 import { App } from './App'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { isConnectionError } from './lib/errors'
 import './index.css'
+
+// Redraw before the browser can deliver the next key press. By default this
+// waits for a timer, and a quick second press would act on the old board.
+notifyManager.setScheduler(queueMicrotask)
 
 const client = new QueryClient({
   defaultOptions: {
@@ -27,13 +31,14 @@ createRoot(document.getElementById('root')!).render(
         </Tooltip.Provider>
         <Toaster
           position="bottom-center"
+          className="pointer-events-auto" // an open panel blocks clicks everywhere else
           toastOptions={{
             unstyled: true,
             classNames: {
               toast: 'flex w-[min(92vw,400px)] items-center gap-3 rounded-xl bg-ink p-3.5 text-table shadow-[0_16px_32px_-8px_var(--lift)]',
               title: 'font-semibold',
               description: 'text-sm opacity-85',
-              actionButton: 'ml-auto h-8 shrink-0 rounded-lg bg-[#ffc933] px-3 font-semibold text-[#1c2340]',
+              actionButton: 'ml-auto h-8 shrink-0 rounded-lg bg-[#ffc933] px-3 font-semibold text-[#1a2250]',
               icon: 'hidden',
             },
           }}

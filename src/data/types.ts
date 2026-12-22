@@ -4,7 +4,7 @@ export type Status = (typeof STATUSES)[number]
 export const PRIORITIES = ['low', 'normal', 'high'] as const
 export type Priority = (typeof PRIORITIES)[number]
 
-export const COLORS = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'plum', 'pink'] as const
+export const COLORS = ['blue', 'orange', 'green', 'plum', 'teal', 'pink', 'yellow', 'red'] as const
 export type Color = (typeof COLORS)[number]
 
 export const STATUS_NAMES: Record<Status, string> = {
@@ -56,6 +56,17 @@ export interface Comment {
   task_id: string
   body: string
   created_at: string
+}
+
+/** Oldest first, in the order the server uses. */
+export const oldestFirst = (a: { id: string; created_at: string }, b: { id: string; created_at: string }) =>
+  Date.parse(a.created_at) - Date.parse(b.created_at) || (a.id < b.id ? -1 : 1)
+
+export interface SampleBoard {
+  members: Tag[]
+  labels: Tag[]
+  tasks: NewTask[]
+  comments: Comment[]
 }
 
 export type ActivityKind =

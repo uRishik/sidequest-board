@@ -3,6 +3,7 @@ import { CalendarDays, PencilLine, Sparkle, Tag as TagIcon, UserRound } from 'lu
 import { PriorityDie, StatusGlyph } from '@/components/glyphs'
 import { useActivity } from '@/data/hooks'
 import { PRIORITY_NAMES, STATUS_NAMES, type Activity, type Priority, type Status } from '@/data/types'
+import { useNow } from '@/lib/useNow'
 import { fullTime, longDate, timeAgo } from '@/lib/dates'
 import { LoadFailed, LoadingLines } from './states'
 
@@ -16,7 +17,7 @@ function describe({ kind, old_value: from, new_value: to }: Activity): { icon: R
     case 'status':
       return {
         icon: <StatusGlyph status={to as Status} size={15} />,
-        text: <>Moved from <B>{STATUS_NAMES[from as Status]}</B> → <B>{STATUS_NAMES[to as Status]}</B></>,
+        text: <>Moved from <B>{STATUS_NAMES[from as Status]}</B> to <B>{STATUS_NAMES[to as Status]}</B></>,
       }
     case 'title':
       return { icon: <PencilLine size={15} />, text: <>Renamed from <B>{from}</B></> }
@@ -42,6 +43,7 @@ function describe({ kind, old_value: from, new_value: to }: Activity): { icon: R
 
 export function ActivityList({ taskId }: { taskId: string }) {
   const activity = useActivity(taskId)
+  const now = useNow()
   if (activity.isPending) return <LoadingLines />
   if (activity.isError) return <LoadFailed what="Activity" onRetry={() => void activity.refetch()} />
 
@@ -57,7 +59,7 @@ export function ActivityList({ taskId }: { taskId: string }) {
             <p className="min-w-0 text-ink-3 wrap-anywhere">
               {text}
               <time dateTime={entry.created_at} title={fullTime(entry.created_at)} className="block text-xs leading-5">
-                {timeAgo(entry.created_at)}
+                {timeAgo(entry.created_at, now)}
               </time>
             </p>
           </li>

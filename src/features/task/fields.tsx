@@ -3,12 +3,13 @@ import clsx from 'clsx'
 import { CalendarDays, Plus, X } from 'lucide-react'
 import { PriorityDie, STATUS_TONES, StatusGlyph } from '@/components/glyphs'
 import { Menu, MenuClose, Option } from '@/components/Menu'
+import { TagView } from '@/components/Token'
 import { PRIORITIES, PRIORITY_NAMES, STATUSES, STATUS_NAMES, type Priority, type Status, type Task } from '@/data/types'
 import type { TagTable } from '@/data/api'
 import { longDate, quickDates, urgencyOf } from '@/lib/dates'
 import { useToday } from '@/lib/useToday'
 import { DueBadge } from './DueBadge'
-import { TagPicker, TagView, useTags } from './TagPicker'
+import { TagPicker, useTags } from './TagPicker'
 
 function FieldButton({ className, ...props }: ComponentProps<'button'>) {
   return (
@@ -20,7 +21,10 @@ function FieldButton({ className, ...props }: ComponentProps<'button'>) {
   )
 }
 
-const Hint = ({ children }: { children: ReactNode }) => <span className="text-ink-3">{children}</span>
+const Hint = ({ children }: { children: ReactNode }) => <span className="flex items-center gap-2 text-ink-3">{children}</span>
+
+/** Says which field it is, then its value, so the spoken name matches the screen. */
+const Name = ({ children }: { children: string }) => <span className="sr-only">{children}: </span>
 
 export function StatusField({ value, onChange }: { value: Status; onChange: (status: Status) => void }) {
   return (
@@ -29,10 +33,10 @@ export function StatusField({ value, onChange }: { value: Status; onChange: (sta
       trigger={
         <button
           type="button"
-          aria-label={`Status: ${STATUS_NAMES[value]}`}
           data-tone={STATUS_TONES[value]}
           className="inline-flex h-8 items-center gap-2 rounded-lg bg-tone-soft px-2.5 font-medium text-tone-text hover:brightness-97"
         >
+          <Name>Status</Name>
           <StatusGlyph status={value} />
           {STATUS_NAMES[value]}
         </button>
@@ -55,7 +59,8 @@ export function PriorityField({ value, onChange }: { value: Priority; onChange: 
     <Menu
       className="w-44"
       trigger={
-        <FieldButton aria-label={`Priority: ${PRIORITY_NAMES[value]}`}>
+        <FieldButton>
+          <Name>Priority</Name>
           <PriorityDie priority={value} />
           {PRIORITY_NAMES[value]}
         </FieldButton>
@@ -86,16 +91,15 @@ export function DueField({ task, onChange }: DueFieldProps) {
     <Menu
       className="w-56"
       trigger={
-        <FieldButton aria-label={value ? `Due date: ${longDate(value)}` : 'Set a due date'}>
+        <FieldButton>
+          <Name>Due date</Name>
           {value ? (
             <>
               {urgent ? <DueBadge task={task} /> : <CalendarDays size={16} aria-hidden className="text-ink-3" />}
               <span className={clsx(urgent && 'text-ink-3')}>{longDate(value)}</span>
             </>
           ) : (
-            <Hint>
-              <span className="flex items-center gap-2"><CalendarDays size={16} aria-hidden /> No due date</span>
-            </Hint>
+            <Hint><CalendarDays size={16} aria-hidden /> Set a date</Hint>
           )}
         </FieldButton>
       }
@@ -142,14 +146,13 @@ export function TagField({ table, selected, onToggle }: TagFieldProps) {
     <Menu
       className="w-64"
       trigger={
-        <FieldButton aria-label={`${people ? 'Assignees' : 'Labels'}: ${chosen.map((t) => t.name).join(', ') || 'none'}`} className="flex-wrap py-1">
+        <FieldButton className="flex-wrap py-1">
+          <Name>{people ? 'Assignees' : 'Labels'}</Name>
           {chosen.map((tag) => (
             <span key={tag.id} className="flex max-w-full items-center gap-1.5"><TagView table={table} tag={tag} /></span>
           ))}
           {chosen.length === 0 && (
-            <Hint>
-              <span className="flex items-center gap-2"><Plus size={16} aria-hidden /> {people ? 'Assign someone' : 'Add labels'}</span>
-            </Hint>
+            <Hint><Plus size={16} aria-hidden /> {people ? 'Assign' : 'Label'}</Hint>
           )}
         </FieldButton>
       }

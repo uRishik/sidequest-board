@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react'
 import { Trash2, X } from 'lucide-react'
-import { AlertDialog, Dialog, Tabs } from 'radix-ui'
-import { Button, IconButton } from '@/components/Button'
+import { Dialog, Tabs } from 'radix-ui'
+import { IconButton } from '@/components/Button'
 import { EditableText } from '@/components/EditableText'
+import { LinkList } from '@/components/Links'
 import { useDeleteTask, useMoveTask, useToggleTag, useUpdateTask } from '@/data/hooks'
 import type { Status, Task, TaskPatch } from '@/data/types'
 import { fullTime } from '@/lib/dates'
+import { focusDialog } from '@/lib/keyboard'
 import { groupByStatus, topPosition } from '@/lib/ordering'
 import { ActivityList } from './ActivityList'
 import { Comments } from './Comments'
@@ -37,23 +39,26 @@ export function TaskPanel({ task, tasks, onClose }: TaskPanelProps) {
       <Dialog.Overlay className="overlay-in fixed inset-0 z-30 bg-(--scrim)" />
       <Dialog.Content
         aria-describedby={undefined}
-        onOpenAutoFocus={(e) => {
-          // Focus the panel, not the title, so phones do not open a keyboard.
-          e.preventDefault()
-          ;(e.currentTarget as HTMLElement).focus()
+        onPointerDownOutside={(e) => {
+          // Pressing Undo in a message is not a click beside the panel.
+          if ((e.target as HTMLElement).closest('[data-sonner-toaster]')) e.preventDefault()
         }}
+        onOpenAutoFocus={focusDialog}
         className="panel-in fixed inset-y-0 right-0 z-40 flex w-full flex-col bg-card outline-none sm:w-[500px] sm:shadow-[-24px_0_48px_-16px_var(--lift)]"
       >
         <Dialog.Title className="sr-only">{task.title}</Dialog.Title>
         <header className="flex items-center gap-1 px-5 pt-4 pb-2">
           <StatusField value={task.status} onChange={changeStatus} />
           <span className="flex-1" />
-          <DeleteTask
-            onDelete={() => {
-              remove(task.id)
+          <IconButton
+            label="Delete task"
+            onClick={() => {
+              remove(task)
               onClose()
             }}
-          />
+          >
+            <Trash2 size={17} />
+          </IconButton>
           <Dialog.Close asChild>
             <IconButton label="Close">
               <X size={19} />
@@ -100,10 +105,11 @@ export function TaskPanel({ task, tasks, onClose }: TaskPanelProps) {
             value={task.description}
             onCommit={(description) => save({ description })}
             maxLength={10000}
-            placeholder="Add details, links or a checklist"
+            placeholder="Add details or links"
             aria-label="Description"
             className="-mx-2 block field-sizing-content min-h-20 w-[calc(100%+16px)] rounded-lg px-2 py-1.5 hover:bg-field focus:bg-field max-sm:text-[16px]"
           />
+          <LinkList text={task.description} />
 
           <Tabs.Root defaultValue="comments" className="mt-7">
             <Tabs.List aria-label="Comments and activity" className="mb-4 flex gap-5 border-b border-line">
@@ -146,38 +152,5 @@ function Tab({ value, children }: { value: string; children: ReactNode }) {
     >
       {children}
     </Tabs.Trigger>
-  )
-}
-
-function DeleteTask({ onDelete }: { onDelete: () => void }) {
-  return (
-    <AlertDialog.Root>
-      <AlertDialog.Trigger asChild>
-        <IconButton label="Delete task">
-          <Trash2 size={17} />
-        </IconButton>
-      </AlertDialog.Trigger>
-      <AlertDialog.Portal>
-        <AlertDialog.Overlay className="overlay-in fixed inset-0 z-50 bg-(--scrim)" />
-        <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center p-4">
-          <AlertDialog.Content className="dialog-in pointer-events-auto w-full max-w-sm rounded-2xl bg-card p-5 shadow-[0_24px_56px_-12px_var(--lift)]">
-            <AlertDialog.Title className="text-lg font-semibold">Delete this task?</AlertDialog.Title>
-            <AlertDialog.Description className="mt-1 text-ink-3">
-              Its comments and activity go with it. This cannot be undone.
-            </AlertDialog.Description>
-            <div className="mt-5 flex justify-end gap-2">
-              <AlertDialog.Cancel asChild>
-                <Button>Keep task</Button>
-              </AlertDialog.Cancel>
-              <AlertDialog.Action asChild>
-                <Button variant="danger" onClick={onDelete}>
-                  Delete task
-                </Button>
-              </AlertDialog.Action>
-            </div>
-          </AlertDialog.Content>
-        </div>
-      </AlertDialog.Portal>
-    </AlertDialog.Root>
   )
 }

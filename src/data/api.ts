@@ -1,7 +1,7 @@
 import { hasCode } from '@/lib/errors'
 import type { PositionChange } from '@/lib/ordering'
 import { supabase } from '@/lib/supabase'
-import type { Activity, Comment, NewTask, Tag, Task, TaskPatch } from './types'
+import type { Activity, Comment, NewTask, SampleBoard, Status, Tag, Task, TaskPatch } from './types'
 
 /**
  * Every call to Supabase. Nothing here sends a user_id: the database fills it
@@ -21,6 +21,8 @@ export async function fetchTasks(): Promise<Task[]> {
       'id, title, description, status, priority, due_date, position, created_at, updated_at,' +
         'task_assignees(member_id), task_labels(label_id), comments(count)',
     )
+    .is('deleted_at', null)
+    .is('comments.deleted_at', null)
     .overrideTypes<TaskRow[], { merge: false }>()
     .throwOnError()
 
@@ -53,12 +55,15 @@ export async function updateTask(id: string, patch: TaskPatch): Promise<void> {
   await supabase.from('tasks').update(patch).eq('id', id).throwOnError()
 }
 
-export async function moveTask(id: string, patch: TaskPatch, others: PositionChange[]): Promise<void> {
-  await Promise.all([updateTask(id, patch), ...others.map((o) => updateTask(o.id, { position: o.position }))])
+/** All in one statement, so a column is never left half reordered. */
+export async function moveTasks(moves: (PositionChange & { status?: Status })[]): Promise<void> {
+  await supabase.rpc('move_tasks', { p_moves: moves }).throwOnError()
 }
 
-export async function deleteTask(id: string): Promise<void> {
-  await supabase.from('tasks').delete().eq('id', id).throwOnError()
+/** Deleting only hides a row, which is what makes undo possible. */
+export async function setDeleted(table: 'tasks' | 'comments', id: string, deleted: boolean): Promise<void> {
+  // The database replaces this time with its own.
+  await supabase.from(table).update({ deleted_at: deleted ? new Date().toISOString() : null }).eq('id', id).throwOnError()
 }
 
 /** Members and labels are the same shape, so one set of calls serves both. */
@@ -74,6 +79,7 @@ export async function fetchTags(table: TagTable): Promise<Tag[]> {
     .from(table)
     .select('id, name, color, created_at')
     .order('created_at')
+    .order('id') // rows saved together can share a time
     .overrideTypes<Tag[], { merge: false }>()
     .throwOnError()
   return data
@@ -108,7 +114,9 @@ export async function fetchComments(taskId: string): Promise<Comment[]> {
     .from('comments')
     .select('id, task_id, body, created_at')
     .eq('task_id', taskId)
+    .is('deleted_at', null)
     .order('created_at')
+    .order('id') // rows saved together can share a time
     .overrideTypes<Comment[], { merge: false }>()
     .throwOnError()
   return data
@@ -119,8 +127,19 @@ export async function createComment(comment: Pick<Comment, 'id' | 'task_id' | 'b
   if (error && !hasCode(error, '23505')) throw error
 }
 
-export async function deleteComment(id: string): Promise<void> {
-  await supabase.from('comments').delete().eq('id', id).throwOnError()
+/** A whole board in two steps: first the pieces, then what connects them. */
+export async function createBoard({ members, labels, tasks, comments }: SampleBoard): Promise<void> {
+  const plain = ({ id, name, color }: Tag) => ({ id, name, color })
+  await Promise.all([
+    supabase.from('members').insert(members.map(plain)).throwOnError(),
+    supabase.from('labels').insert(labels.map(plain)).throwOnError(),
+    supabase.from('tasks').insert(tasks.map(({ assigneeIds: _a, labelIds: _l, ...task }) => task)).throwOnError(),
+  ])
+  await Promise.all([
+    supabase.from('task_assignees').insert(tasks.flatMap((t) => t.assigneeIds.map((id) => ({ task_id: t.id, member_id: id })))).throwOnError(),
+    supabase.from('task_labels').insert(tasks.flatMap((t) => t.labelIds.map((id) => ({ task_id: t.id, label_id: id })))).throwOnError(),
+    supabase.from('comments').insert(comments.map(({ id, task_id, body }) => ({ id, task_id, body }))).throwOnError(),
+  ])
 }
 
 export async function fetchActivity(taskId: string): Promise<Activity[]> {

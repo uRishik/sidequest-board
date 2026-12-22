@@ -5,11 +5,10 @@ import { STATUSES, STATUS_NAMES, type Status } from '@/data/types'
 
 interface ColumnTabsProps {
   scroller: RefObject<HTMLDivElement | null>
-  counts: Record<Status, string[]>
 }
 
 /** Phones show one column at a time; this shows which, and jumps between them. */
-export function ColumnTabs({ scroller, counts }: ColumnTabsProps) {
+export function ColumnTabs({ scroller }: ColumnTabsProps) {
   const [current, setCurrent] = useState<Status>('todo')
 
   useEffect(() => {
@@ -27,18 +26,17 @@ export function ColumnTabs({ scroller, counts }: ColumnTabsProps) {
   }, [scroller])
 
   return (
-    <nav aria-label="Columns" className="grid shrink-0 grid-cols-4 gap-1 px-4 pb-3 md:hidden">
+    <nav aria-label="Columns" className="flex shrink-0 justify-between px-3 pb-2 md:hidden">
       {STATUSES.map((status) => (
         <button
           key={status}
           type="button"
-          aria-label={`${STATUS_NAMES[status]}, ${counts[status].length} tasks`}
           aria-current={status === current}
           onClick={() => scroller.current?.querySelector(`[data-column="${status}"]`)?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })}
-          className={clsx('flex h-10 items-center justify-center gap-1.5 rounded-lg font-medium', status === current ? 'bg-card text-ink' : 'text-ink-2')}
+          className={clsx('flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium whitespace-nowrap', status === current ? 'bg-card text-ink' : 'text-ink-2')}
         >
-          <StatusGlyph status={status} />
-          <span className="tabular-nums">{counts[status].length}</span>
+          <StatusGlyph status={status} size={13} className="max-[359px]:hidden" />
+          {STATUS_NAMES[status]}
         </button>
       ))}
     </nav>

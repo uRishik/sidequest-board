@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
-import { Trouble } from '@/features/board/screens'
+import { Trouble } from './Trouble'
 
 /** Last line of defence: a bug shows a way forward instead of a blank page. */
 export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {

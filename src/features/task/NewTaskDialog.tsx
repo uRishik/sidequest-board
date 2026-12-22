@@ -12,17 +12,19 @@ const toggled = (ids: string[], id: string, on: boolean) =>
 
 interface NewTaskDialogProps {
   status: Status
+  /** Carried over from the quick field, if that is where it started. */
+  title: string
   tasks: Task[]
   onCreated: (task: NewTask) => void
   onClose: () => void
 }
 
-export function NewTaskDialog({ status, tasks, onCreated, onClose }: NewTaskDialogProps) {
+export function NewTaskDialog({ status, title: startTitle, tasks, onCreated, onClose }: NewTaskDialogProps) {
   const create = useCreateTask()
   const titleInput = useRef<HTMLInputElement>(null)
   const [missingTitle, setMissingTitle] = useState(false)
   const [draft, setDraft] = useState<Omit<NewTask, 'id' | 'position'>>({
-    title: '',
+    title: startTitle,
     description: '',
     status,
     priority: 'normal',
@@ -57,7 +59,7 @@ export function NewTaskDialog({ status, tasks, onCreated, onClose }: NewTaskDial
             e.preventDefault()
             titleInput.current?.focus()
           }}
-          className="dialog-in pointer-events-auto max-h-full w-full overflow-y-auto rounded-t-2xl bg-card shadow-[0_24px_56px_-12px_var(--lift)] sm:max-w-[560px] sm:rounded-2xl"
+          className="dialog-in pointer-events-auto max-h-full w-full overflow-y-auto rounded-t-2xl bg-card shadow-[0_24px_56px_-12px_var(--lift)] sm:max-w-[600px] sm:rounded-2xl"
         >
           <form onSubmit={submit}>
             <header className="flex items-center justify-between pt-4 pr-3 pl-5">
@@ -96,7 +98,7 @@ export function NewTaskDialog({ status, tasks, onCreated, onClose }: NewTaskDial
                   if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) submit()
                 }}
                 maxLength={10000}
-                placeholder="Add details, links or a checklist"
+                placeholder="Add details or links"
                 aria-label="Description"
                 className="mt-1 block field-sizing-content max-h-60 min-h-20 w-full bg-transparent outline-none max-sm:text-[16px]"
               />

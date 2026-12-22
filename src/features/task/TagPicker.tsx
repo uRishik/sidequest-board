@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Plus } from 'lucide-react'
-import { LabelChip, Token } from '@/components/Token'
+import { TagView } from '@/components/Token'
 import { Option } from '@/components/Menu'
 import { COLORS, type Color, type Tag } from '@/data/types'
 import type { TagTable } from '@/data/api'
@@ -21,16 +21,6 @@ export function useTags(table: TagTable): Tag[] {
   const members = useMembers()
   const labels = useLabels()
   return (table === 'members' ? members : labels).data ?? []
-}
-
-export function TagView({ table, tag }: { table: TagTable; tag: Tag }) {
-  if (table === 'labels') return <LabelChip label={tag} />
-  return (
-    <>
-      <Token member={tag} />
-      <span className="truncate">{tag.name}</span>
-    </>
-  )
 }
 
 /** Adds a teammate or label. Hands back the new id so the caller can use it. */

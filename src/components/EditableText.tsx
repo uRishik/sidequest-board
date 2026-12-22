@@ -32,8 +32,11 @@ export function EditableText({ value, onCommit, required, singleLine, ...props }
 
   useEffect(() => {
     const save = () => latest.current()
-    window.addEventListener('pagehide', save)
+    // Capture runs this before the check for unsaved changes.
+    window.addEventListener('beforeunload', save, { capture: true })
+    window.addEventListener('pagehide', save) // the only one iPhones send
     return () => {
+      window.removeEventListener('beforeunload', save, { capture: true })
       window.removeEventListener('pagehide', save)
       save()
     }

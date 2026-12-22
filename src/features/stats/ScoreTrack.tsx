@@ -27,8 +27,8 @@ export function ScoreTrack({ tasks, overdueOnly, onToggleOverdue }: ScoreTrackPr
     : order.flatMap((o) => Array.from({ length: o.count }, () => o.status)).map((status, i) => ({ key: String(i), status, grow: 1 }))
 
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-x-5 gap-y-2 max-sm:flex-col max-sm:items-stretch">
-      <div aria-hidden className="flex h-3 max-w-[460px] min-w-0 flex-1 gap-[3px] max-sm:min-h-3 max-sm:max-w-none">
+    <div className="flex min-w-0 flex-1 items-center gap-x-5 max-md:gap-x-3">
+      <div aria-hidden className="flex h-3 max-w-[460px] min-w-0 flex-1 gap-[3px] max-md:max-w-none">
         {spaces.map(({ key, status, grow }) => (
           <span
             key={key}
@@ -38,15 +38,14 @@ export function ScoreTrack({ tasks, overdueOnly, onToggleOverdue }: ScoreTrackPr
           />
         ))}
       </div>
-      <p className="flex items-center gap-4 whitespace-nowrap text-ink-2">
-        <span><Count>{tasks.length}</Count> {tasks.length === 1 ? 'task' : 'tasks'}</span>
-        <span><Count>{done}</Count> done</span>
+      <p className="flex items-center gap-4 whitespace-nowrap text-ink-2 max-md:gap-3 max-md:text-sm">
+        <span><Count>{done}</Count> of <Count>{tasks.length}</Count> done</span>
         {overdue > 0 || overdueOnly ? (
           <button type="button" aria-pressed={overdueOnly} onClick={onToggleOverdue} data-tone="red" className="-mx-1.5 rounded-md px-1.5 py-1 text-tone-text hover:bg-tone-soft aria-pressed:bg-tone-soft">
             <span className="font-semibold tabular-nums">{overdue}</span> overdue
           </button>
         ) : (
-          <span><Count>{0}</Count> overdue</span>
+          <span className="max-md:sr-only"><Count>{0}</Count> overdue</span>
         )}
       </p>
     </div>

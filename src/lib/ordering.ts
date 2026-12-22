@@ -55,7 +55,10 @@ export function planMove(column: Ordered[], movedId: string, afterId: string | n
   return ids.map((id, i) => ({ id, position: keys[i]! }))
 }
 
-/** New tasks go to the top, where the person who just made one will see it. */
+/** The top of a column, where a task made elsewhere is noticed first. */
 export function topPosition(column: Ordered[]): string {
   return generateKeyBetween(null, column[0]?.position ?? null)
 }
+
+/** The end of a column, for tasks typed one after another. */
+export const bottomPosition = (lastPosition: string | null): string => generateKeyBetween(lastPosition, null)

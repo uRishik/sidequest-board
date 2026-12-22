@@ -7,7 +7,7 @@ import { useToday } from '@/lib/useToday'
 /** The closer the date, the louder the badge: plain, tinted, then solid. */
 const LOOKS: Record<Urgency, { tone: string; icon: typeof AlarmClock; className: string }> = {
   overdue: { tone: 'red', icon: CircleAlert, className: 'bg-tone text-[#fff] px-1.5' },
-  today: { tone: 'yellow', icon: AlarmClock, className: 'bg-tone text-[#1c2340] px-1.5' },
+  today: { tone: 'yellow', icon: AlarmClock, className: 'bg-tone text-[#1a2250] px-1.5' },
   soon: { tone: 'yellow', icon: CalendarDays, className: 'bg-tone-soft text-tone-text px-1.5' },
   later: { tone: 'slate', icon: CalendarDays, className: 'text-ink-3' },
 }

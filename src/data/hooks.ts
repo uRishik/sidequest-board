@@ -1,11 +1,11 @@
-import { useCallback, useEffect } from 'react'
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
+import { onlineManager, useMutation, useQuery, useQueryClient, type QueryClient, type QueryKey } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { explain, isConnectionError } from '@/lib/errors'
 import type { PositionChange } from '@/lib/ordering'
 import { supabase } from '@/lib/supabase'
 import * as api from './api'
-import type { Color, Comment, NewTask, Tag, Task, TaskPatch } from './types'
+import { oldestFirst, type Color, type Comment, type NewTask, type SampleBoard, type Tag, type Task, type TaskPatch } from './types'
 
 const keys = {
   tasks: ['tasks'] as const,
@@ -26,6 +26,42 @@ export const useComments = (taskId: string) =>
 export const useActivity = (taskId: string) =>
   useQuery({ queryKey: keys.activity(taskId), queryFn: () => api.fetchActivity(taskId) })
 
+// --- Staying in step with the server ----------------------------------------
+
+type Table = api.TagTable | 'tasks' | 'comments' | 'task_assignees' | 'task_labels'
+
+/** What has to be read again after a change to each table. */
+const READS: Record<Table, QueryKey[]> = {
+  tasks: [keys.tasks, ['activity']],
+  task_assignees: [keys.tasks, ['activity']],
+  task_labels: [keys.tasks, ['activity']],
+  comments: [keys.tasks, ['comments']],
+  members: [keys.tags('members'), keys.tasks, ['activity']],
+  labels: [keys.tags('labels'), keys.tasks, ['activity']],
+}
+
+const ALL_TABLES = Object.keys(READS) as Table[]
+const keysOf = (tables: Iterable<Table>) => new Set([...tables].flatMap((table) => READS[table]))
+
+const changed = new Set<Table>()
+let refetchTimer: ReturnType<typeof setTimeout> | undefined
+
+/**
+ * Our own save and the live ping it causes arrive moments apart, and quick
+ * moves come in bursts. Waiting a beat turns all of that into one refetch.
+ */
+function refetchSoon(client: QueryClient, tables: Table[]) {
+  for (const table of tables) changed.add(table)
+  clearTimeout(refetchTimer)
+  refetchTimer = setTimeout(() => {
+    // A refetch now would flash old data. The save in progress asks again.
+    if (client.isMutating({ mutationKey: WRITE }) > 0) return
+    const stale = keysOf(changed)
+    changed.clear()
+    for (const queryKey of stale) void client.invalidateQueries({ queryKey })
+  }, 250)
+}
+
 // --- Writing ---------------------------------------------------------------
 
 /**
@@ -38,6 +74,8 @@ export const useActivity = (taskId: string) =>
  * Requests go out one at a time (`scope`), so quick moves arrive in order.
  */
 function useWrite<V>(options: {
+  /** Tables this changes, and so what has to be read again. */
+  touches: Table[]
   send: (vars: V) => Promise<unknown>
   apply: (client: QueryClient, vars: V) => () => void
   failed: string
@@ -55,15 +93,12 @@ function useWrite<V>(options: {
         action: isConnectionError(error) ? { label: 'Try again', onClick: () => write(vars) } : undefined,
       })
     },
-    onSettled: () => {
-      // Refetch once the last queued write is done; earlier would flash old data.
-      if (client.isMutating({ mutationKey: WRITE }) === 1) void client.invalidateQueries()
-    },
+    onSettled: () => refetchSoon(client, options.touches),
   })
 
   function write(vars: V) {
     // A refetch that is already running would bring back the old state.
-    void client.cancelQueries({}, { revert: false })
+    for (const queryKey of keysOf(options.touches)) void client.cancelQueries({ queryKey }, { revert: false })
     mutate({ vars, undo: options.apply(client, vars) })
   }
   return write
@@ -83,9 +118,9 @@ function patchTask(client: QueryClient, id: string, patch: TaskPatch): () => voi
   return () => editTask(client, id, (t) => ({ ...t, ...original }))
 }
 
-/** Adds an item to a cached list; the undo removes it again. */
-function addTo<T extends { id: string }>(client: QueryClient, key: readonly unknown[], item: T): () => void {
-  client.setQueryData<T[]>(key, (items) => [...(items ?? []), item])
+/** Adds an item to a cached list, oldest first; the undo removes it again. */
+function addTo<T extends { id: string; created_at: string }>(client: QueryClient, key: readonly unknown[], item: T): () => void {
+  client.setQueryData<T[]>(key, (items) => [...(items ?? []), item].toSorted(oldestFirst))
   return () => client.setQueryData<T[]>(key, (items) => items?.filter((i) => i.id !== item.id))
 }
 
@@ -101,6 +136,7 @@ function removeFrom<T extends { id: string }>(client: QueryClient, key: readonly
 
 export const useCreateTask = () =>
   useWrite<NewTask>({
+    touches: ['tasks'],
     send: api.createTask,
     failed: 'Task not created',
     apply: (client, task) => {
@@ -111,14 +147,16 @@ export const useCreateTask = () =>
 
 export const useUpdateTask = () =>
   useWrite<{ id: string; patch: TaskPatch }>({
+    touches: ['tasks'],
     send: ({ id, patch }) => api.updateTask(id, patch),
     failed: 'Change not saved',
     apply: (client, { id, patch }) => patchTask(client, id, patch),
   })
 
 export const useMoveTask = () =>
-  useWrite<{ id: string; patch: TaskPatch; others: PositionChange[] }>({
-    send: ({ id, patch, others }) => api.moveTask(id, patch, others),
+  useWrite<{ id: string; patch: Pick<Task, 'status' | 'position'>; others: PositionChange[] }>({
+    touches: ['tasks'],
+    send: ({ id, patch, others }) => api.moveTasks([{ id, ...patch }, ...others]),
     failed: 'Card moved back',
     apply: (client, { id, patch, others }) => {
       const undos = [
@@ -129,17 +167,32 @@ export const useMoveTask = () =>
     },
   })
 
-export const useDeleteTask = () =>
-  useWrite<string>({
-    send: api.deleteTask,
-    failed: 'Task not deleted',
-    apply: (client, id) => removeFrom<Task>(client, keys.tasks, id),
+/** Deletes at once and offers the way back, which beats asking every time. */
+export function useDeleteTask() {
+  const restore = useWrite<Task>({
+    touches: ['tasks'],
+    send: (task) => api.setDeleted('tasks', task.id, false),
+    failed: 'Task not restored',
+    apply: (client, task) => addTo(client, keys.tasks, task),
   })
+  const remove = useWrite<Task>({
+    touches: ['tasks'],
+    send: (task) => api.setDeleted('tasks', task.id, true),
+    failed: 'Task not deleted',
+    apply: (client, task) => removeFrom<Task>(client, keys.tasks, task.id),
+  })
+  return (task: Task) => {
+    remove(task)
+    toast('Task deleted', { duration: 8000, action: { label: 'Undo', onClick: () => restore(task) } })
+  }
+}
+
 
 const LINK_FIELD = { members: 'assigneeIds', labels: 'labelIds' } as const
 
 export const useToggleTag = (table: api.TagTable) =>
   useWrite<{ taskId: string; tagId: string; on: boolean }>({
+    touches: [table === 'members' ? 'task_assignees' : 'task_labels'],
     send: ({ taskId, tagId, on }) => api.setTagOnTask(table, taskId, tagId, on),
     failed: table === 'members' ? 'Assignee not changed' : 'Label not changed',
     apply: (client, { taskId, tagId, on }) => {
@@ -156,6 +209,7 @@ export const useToggleTag = (table: api.TagTable) =>
 
 export const useCreateTag = (table: api.TagTable) =>
   useWrite<{ id: string; name: string; color: Color }>({
+    touches: [table],
     send: (tag) => api.createTag(table, tag),
     failed: table === 'members' ? 'Teammate not added' : 'Label not created',
     apply: (client, tag) => addTo<Tag>(client, keys.tags(table), { ...tag, created_at: new Date().toISOString() }),
@@ -163,6 +217,7 @@ export const useCreateTag = (table: api.TagTable) =>
 
 export const useUpdateTag = (table: api.TagTable) =>
   useWrite<{ id: string; patch: Partial<Pick<Tag, 'name' | 'color'>> }>({
+    touches: [table],
     send: ({ id, patch }) => api.updateTag(table, id, patch),
     failed: 'Change not saved',
     apply: (client, { id, patch }) => {
@@ -176,74 +231,112 @@ export const useUpdateTag = (table: api.TagTable) =>
 
 export const useDeleteTag = (table: api.TagTable) =>
   useWrite<string>({
+    touches: [table],
     send: (id) => api.deleteTag(table, id),
     failed: table === 'members' ? 'Teammate not removed' : 'Label not deleted',
     apply: (client, id) => removeFrom<Tag>(client, keys.tags(table), id),
   })
 
-export const useCreateComment = (taskId: string) =>
-  useWrite<{ id: string; body: string }>({
-    send: ({ id, body }) => api.createComment({ id, task_id: taskId, body }),
+const countComments = (client: QueryClient, taskId: string, by: number) =>
+  editTask(client, taskId, (t) => ({ ...t, commentCount: t.commentCount + by }))
+
+/** A comment is in its own list and in the count on the card. */
+function putComment(client: QueryClient, comment: Comment): () => void {
+  const undo = addTo<Comment>(client, keys.comments(comment.task_id), comment)
+  countComments(client, comment.task_id, 1)
+  return () => {
+    undo()
+    countComments(client, comment.task_id, -1)
+  }
+}
+
+export const useCreateComment = () =>
+  useWrite<Comment>({
+    touches: ['comments'],
+    send: ({ id, task_id, body }) => api.createComment({ id, task_id, body }),
     failed: 'Comment not posted',
-    apply: (client, { id, body }) => {
-      const undo = addTo<Comment>(client, keys.comments(taskId), {
-        id, body, task_id: taskId, created_at: new Date().toISOString(),
-      })
-      const count = (by: number) => editTask(client, taskId, (t) => ({ ...t, commentCount: t.commentCount + by }))
-      count(1)
+    apply: putComment,
+  })
+
+/** Hidden, not erased: useRestoreComment brings it back. */
+export const useDeleteComment = () =>
+  useWrite<Comment>({
+    touches: ['comments'],
+    send: (comment) => api.setDeleted('comments', comment.id, true),
+    failed: 'Comment not deleted',
+    apply: (client, comment) => {
+      const undo = removeFrom<Comment>(client, keys.comments(comment.task_id), comment.id)
+      countComments(client, comment.task_id, -1)
       return () => {
         undo()
-        count(-1)
+        countComments(client, comment.task_id, 1)
       }
     },
   })
 
-export const useDeleteComment = (taskId: string) =>
-  useWrite<string>({
-    send: api.deleteComment,
-    failed: 'Comment not deleted',
-    apply: (client, id) => {
-      const undo = removeFrom<Comment>(client, keys.comments(taskId), id)
-      const count = (by: number) => editTask(client, taskId, (t) => ({ ...t, commentCount: t.commentCount + by }))
-      count(-1)
-      return () => {
-        undo()
-        count(1)
-      }
+export const useRestoreComment = () =>
+  useWrite<Comment>({
+    touches: ['comments'],
+    send: (comment) => api.setDeleted('comments', comment.id, false),
+    failed: 'Comment not restored',
+    apply: putComment,
+  })
+
+/** Puts a ready-made board on screen at once and saves it behind the scenes. */
+export const useDealBoard = () =>
+  useWrite<SampleBoard>({
+    touches: ['members', 'labels', 'tasks', 'comments'],
+    send: api.createBoard,
+    failed: 'Sample board not saved',
+    apply: (client, board) => {
+      const before = [keys.tasks, keys.tags('members'), keys.tags('labels')].map((key) => [key, client.getQueryData(key)] as const)
+      const now = new Date().toISOString()
+      const commentsOn = (id: string) => board.comments.filter((c) => c.task_id === id)
+      client.setQueryData<Tag[]>(keys.tags('members'), (tags) => [...(tags ?? []), ...board.members])
+      client.setQueryData<Tag[]>(keys.tags('labels'), (tags) => [...(tags ?? []), ...board.labels])
+      client.setQueryData<Task[]>(keys.tasks, (tasks) => [
+        ...(tasks ?? []),
+        ...board.tasks.map((t) => ({ ...t, commentCount: commentsOn(t.id).length, created_at: now, updated_at: now })),
+      ])
+      return () => before.forEach(([key, data]) => client.setQueryData(key, data))
     },
   })
+
+/**
+ * One save in flight survives a closed tab. Anything queued behind it, or
+ * waiting for a connection, would be lost, so the browser asks first.
+ */
+export function useUnsavedWarning() {
+  const client = useQueryClient()
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      const waiting = client.isMutating({ mutationKey: WRITE })
+      if (waiting > 1 || (waiting > 0 && !onlineManager.isOnline())) event.preventDefault()
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [client])
+}
 
 // --- Live updates ----------------------------------------------------------
 
 /**
  * Keeps other open tabs in step. The database pings this guest's private
- * channel after every change; the ping carries no data, it only says "refetch".
+ * channel after every change; the ping only names the table that changed.
  */
 export function useLiveBoard(userId: string) {
   const client = useQueryClient()
 
-  const refresh = useCallback(() => {
-    // While this tab is saving, its own refetch is already on the way.
-    if (client.isMutating({ mutationKey: WRITE }) === 0) void client.invalidateQueries({}, { cancelRefetch: false })
-  }, [client])
-
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined
     let missed = false
     const channel = supabase
       .channel(`board:${userId}`, { config: { private: true } })
-      .on('broadcast', { event: 'changed' }, () => {
-        clearTimeout(timer)
-        timer = setTimeout(refresh, 250)
-      })
+      .on('broadcast', { event: 'changed' }, ({ payload }) => refetchSoon(client, [payload.table as Table]))
       .subscribe((status) => {
         // The client reconnects by itself, but pings sent meanwhile are gone.
-        if (status === 'SUBSCRIBED' && missed) refresh()
+        if (status === 'SUBSCRIBED' && missed) refetchSoon(client, ALL_TABLES)
         missed = status !== 'SUBSCRIBED'
       })
-    return () => {
-      clearTimeout(timer)
-      void supabase.removeChannel(channel)
-    }
-  }, [userId, refresh])
+    return () => void supabase.removeChannel(channel)
+  }, [userId, client])
 }

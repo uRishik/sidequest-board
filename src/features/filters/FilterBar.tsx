@@ -4,8 +4,9 @@ import { ChevronDown, Search, Settings2, UserRoundX, X } from 'lucide-react'
 import { Button } from '@/components/Button'
 import { PriorityDie } from '@/components/glyphs'
 import { Menu, MenuClose, Option } from '@/components/Menu'
+import { TagView } from '@/components/Token'
 import { PRIORITIES, PRIORITY_NAMES, type Tag } from '@/data/types'
-import { TagView } from '@/features/task/TagPicker'
+import { isTyping } from '@/lib/keyboard'
 import { isFiltering, UNASSIGNED, type Filters } from './filters'
 
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((i) => i !== item) : [...list, item])
@@ -18,9 +19,11 @@ interface FilterBarProps {
   labels: Tag[]
   shown: number
   onManageLabels: () => void
+  /** Phones keep the bar folded away until it is asked for. */
+  open: boolean
 }
 
-export function FilterBar({ filters, onChange, onClear, members, labels, shown, onManageLabels }: FilterBarProps) {
+export function FilterBar({ filters, onChange, onClear, members, labels, shown, onManageLabels, open }: FilterBarProps) {
   const search = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -34,7 +37,7 @@ export function FilterBar({ filters, onChange, onClear, members, labels, shown, 
   }, [])
 
   return (
-    <search className="flex flex-wrap items-center gap-2 px-4 pb-3 md:px-6 md:pb-4">
+    <search className={clsx('flex flex-wrap items-center gap-2 px-4 pb-2 md:px-6 md:pb-4', !open && 'max-md:hidden')}>
       <label className="flex h-9 w-full items-center gap-2 rounded-[9px] bg-card px-3 text-ink-3 focus-within:outline-2 focus-within:outline-focus sm:w-64">
         <Search size={16} aria-hidden />
         <input
@@ -100,7 +103,7 @@ export function FilterBar({ filters, onChange, onClear, members, labels, shown, 
           Due soon
         </button>
 
-        {isFiltering(filters) && (
+        {isFiltering(filters) && shown > 0 && (
           <>
             <Button variant="ghost" className="px-2.5" onClick={onClear}><X size={16} aria-hidden /> Clear</Button>
             <output className="whitespace-nowrap text-ink-2 max-sm:pr-4">{shown === 1 ? '1 task matches' : `${shown} tasks match`}</output>
@@ -132,11 +135,4 @@ function FilterMenu({ name, count, children }: { name: string; count: number; ch
       <fieldset aria-label={`Filter by ${name.toLowerCase()}`}>{children}</fieldset>
     </Menu>
   )
-}
-
-/** True when a key press belongs to a text field or an open dialog. */
-export function isTyping(event: KeyboardEvent): boolean {
-  if (event.metaKey || event.ctrlKey || event.altKey) return true
-  const target = event.target as HTMLElement
-  return target.matches('input, textarea, select, [contenteditable]') || document.querySelector('[role=dialog], [role=alertdialog]') !== null
 }

@@ -1,4 +1,4 @@
-import { addDays, differenceInCalendarDays, format, formatDistanceToNowStrict, isSameYear, nextMonday, parseISO } from 'date-fns'
+import { addDays, differenceInCalendarDays, format, formatDistanceStrict, isSameYear, nextMonday, parseISO } from 'date-fns'
 import type { Task } from '@/data/types'
 
 /** How pressing a due date is. Finished tasks are never pressing. */
@@ -40,9 +40,9 @@ export function quickDates(today: Date) {
 
 export const longDate = (value: string) => format(parseISO(value), 'EEE, MMM d, yyyy')
 
-export function timeAgo(timestamp: string): string {
-  const seconds = (Date.now() - parseISO(timestamp).getTime()) / 1000
-  return seconds < 45 ? 'just now' : formatDistanceToNowStrict(parseISO(timestamp), { addSuffix: true })
+export function timeAgo(timestamp: string, now: number): string {
+  const seconds = (now - parseISO(timestamp).getTime()) / 1000
+  return seconds < 45 ? 'just now' : formatDistanceStrict(parseISO(timestamp), now, { addSuffix: true })
 }
 
 export const fullTime = (timestamp: string) => format(parseISO(timestamp), "MMM d, yyyy 'at' h:mm a")

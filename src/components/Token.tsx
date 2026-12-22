@@ -1,4 +1,5 @@
 import clsx from 'clsx'
+import type { TagTable } from '@/data/api'
 import type { Tag } from '@/data/types'
 
 const SIZES = {
@@ -30,12 +31,12 @@ export function TokenStack({ members, max = 3 }: { members: Tag[]; max?: number 
   const shown = members.length > max ? members.slice(0, max - 1) : members
   const hidden = members.length - shown.length
   return (
-    <span className="flex pb-0.5">
+    <span className="flex gap-0.5 pb-0.5">
       {shown.map((m) => (
-        <Token key={m.id} member={m} className="-ml-1 ring-2 ring-card first:ml-0" />
+        <Token key={m.id} member={m} />
       ))}
       {hidden > 0 && (
-        <span className="-ml-1 grid size-6 place-items-center rounded-full bg-field text-[10px] font-semibold text-ink-2 ring-2 ring-card" title={members.slice(shown.length).map((m) => m.name).join(', ')}>
+        <span className="grid size-6 place-items-center rounded-full bg-field text-[10px] font-semibold text-ink-2" title={members.slice(shown.length).map((m) => m.name).join(', ')}>
           +{hidden}
         </span>
       )}
@@ -48,5 +49,15 @@ export function LabelChip({ label }: { label: Tag }) {
     <span data-tone={label.color} className="max-w-40 truncate rounded-[5px] bg-tone-soft px-1.5 py-px text-xs font-medium text-tone-text">
       {label.name}
     </span>
+  )
+}
+
+export function TagView({ table, tag }: { table: TagTable; tag: Tag }) {
+  if (table === 'labels') return <LabelChip label={tag} />
+  return (
+    <>
+      <Token member={tag} />
+      <span className="truncate">{tag.name}</span>
+    </>
   )
 }

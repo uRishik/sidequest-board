@@ -4,10 +4,11 @@ import { Dialog } from 'radix-ui'
 import { Button, IconButton } from '@/components/Button'
 import { EditableText } from '@/components/EditableText'
 import { Menu, MenuClose } from '@/components/Menu'
-import { LabelChip, Token } from '@/components/Token'
+import { initials, LabelChip, Token } from '@/components/Token'
 import type { TagTable } from '@/data/api'
 import { useDeleteTag, useUpdateTag } from '@/data/hooks'
 import { COLORS, type Color, type Tag, type Task } from '@/data/types'
+import { focusDialog } from '@/lib/keyboard'
 import { NewTagForm, TAG_WORDS, useTags } from '@/features/task/TagPicker'
 
 const WORDS = {
@@ -42,7 +43,7 @@ export function TagManager({ table, tasks }: { table: TagTable; tasks: Task[] })
     <Dialog.Portal>
       <Dialog.Overlay className="overlay-in fixed inset-0 z-30 bg-(--scrim)" />
       <div className="pointer-events-none fixed inset-0 z-40 flex items-end justify-center sm:items-start sm:p-4 sm:pt-[14vh]">
-        <Dialog.Content className="dialog-in pointer-events-auto flex max-h-[80dvh] w-full flex-col rounded-t-2xl bg-card shadow-[0_24px_56px_-12px_var(--lift)] sm:max-w-md sm:rounded-2xl">
+        <Dialog.Content onOpenAutoFocus={focusDialog} className="dialog-in pointer-events-auto flex max-h-[80dvh] w-full flex-col rounded-t-2xl bg-card shadow-[0_24px_56px_-12px_var(--lift)] outline-none sm:max-w-md sm:rounded-2xl">
           <header className="flex items-start justify-between pt-4 pr-3 pl-5">
             <div>
               <Dialog.Title className="text-lg font-semibold">{words.title}</Dialog.Title>
@@ -107,7 +108,8 @@ function ColorMenu({ table, tag, onPick }: { table: TagTable; tag: Tag; onPick: 
       trigger={
         <button
           type="button"
-          aria-label={`Change the color of ${tag.name}`}
+          // Starts with what is visible, so voice control can find it.
+          aria-label={`${table === 'members' ? initials(tag.name) : 'Aa'}, change the color of ${tag.name}`}
           className="grid min-h-8 min-w-8 place-items-center rounded-full"
         >
           {table === 'members' ? <Token member={tag} size="md" /> : <LabelChip label={{ ...tag, name: 'Aa' }} />}

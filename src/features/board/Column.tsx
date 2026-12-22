@@ -1,16 +1,15 @@
-import type { KeyboardEvent, ReactNode } from 'react'
+import { useRef, type KeyboardEvent, type ReactNode } from 'react'
 import clsx from 'clsx'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Plus } from 'lucide-react'
-import { IconButton } from '@/components/Button'
-import { StatusGlyph } from '@/components/glyphs'
+import { STATUS_TONES, StatusGlyph } from '@/components/glyphs'
 import { STATUS_NAMES, type Status, type Tag, type Task } from '@/data/types'
+import { QuickAdd } from './QuickAdd'
 import { TaskCard } from './TaskCard'
 
 const EMPTY_TEXT: Record<Status, string> = {
-  todo: 'Nothing waiting. Add a task to line up what comes next.',
+  todo: 'Nothing waiting. What comes next?',
   in_progress: 'Drag a task here when you start on it.',
   in_review: 'Drag a task here when it needs a second look.',
   done: 'Finished tasks land here.',
@@ -25,45 +24,66 @@ interface ColumnProps {
   labels: Tag[]
   landedId: string | null
   dragging: boolean
-  onAdd: (status: Status) => void
+  /** A held card would drop here. */
+  isTarget: boolean
+  adding: boolean
+  onAdding: (open: boolean) => void
+  onAdd: (title: string) => void
+  onDetails: (title: string) => void
   onOpen: (id: string) => void
   onCardKey: (event: KeyboardEvent, task: Task) => void
 }
 
-export function Column({ status, tasks, hidden, members, labels, landedId, dragging, onAdd, onOpen, onCardKey }: ColumnProps) {
+/**
+ * The tray is only as tall as what is in it, but the whole height below it
+ * still counts as this column when dropping a card.
+ */
+export function Column(props: ColumnProps) {
+  const { status, tasks, hidden, members, labels, landedId, dragging, isTarget, adding, onAdding, onAdd, onDetails, onOpen, onCardKey } = props
   const { setNodeRef } = useDroppable({ id: status })
+  const list = useRef<HTMLUListElement>(null)
   const name = STATUS_NAMES[status]
+  const justDone = status === 'done' && tasks.some((t) => t.id === landedId)
 
   return (
     <section
       ref={setNodeRef}
       aria-label={`${name}, ${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`}
       data-column={status}
-      className={clsx('tray flex min-h-0 flex-col max-md:w-[84vw] max-md:shrink-0', !dragging && 'max-md:snap-center')}
+      className={clsx('flex min-h-0 flex-col max-md:w-[84vw] max-md:shrink-0', !dragging && 'max-md:snap-center')}
     >
-      <header className="flex items-center gap-2 py-2.5 pr-2 pl-4">
-        <StatusGlyph key={status === 'done' ? landedId : undefined} status={status} size={17} className={status === 'done' && landedId && tasks.some((t) => t.id === landedId) ? 'stamp' : undefined} />
-        <h2 className="text-md font-semibold">{name}</h2>
-        <span className="text-base text-ink-2 tabular-nums">{hidden > 0 ? `${tasks.length} of ${tasks.length + hidden}` : tasks.length}</span>
-        <IconButton label={`Add a task to ${name}`} className="ml-auto" onClick={() => onAdd(status)}>
-          <Plus size={18} strokeWidth={2.25} />
-        </IconButton>
-      </header>
+      <div data-tone={STATUS_TONES[status]} data-target={isTarget} className="tray flex max-h-full min-h-0 flex-col">
+        <header className="flex items-center gap-2 px-4 pt-3 pb-2">
+          <StatusGlyph key={justDone ? landedId : undefined} status={status} size={17} className={justDone ? 'stamp' : undefined} />
+          <h2 className="text-md font-semibold">{name}</h2>
+          <span className="ml-auto text-base font-medium text-ink-2 tabular-nums">{hidden > 0 ? `${tasks.length} of ${tasks.length + hidden}` : tasks.length}</span>
+        </header>
 
-      <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
-        <ul className="relative flex min-h-24 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto px-2.5 pt-1 pb-4">
-          {tasks.map((task) => (
-            <SortableCard key={task.id} task={task} landed={task.id === landedId} onOpen={onOpen} onKey={onCardKey}>
-              <TaskCard task={task} members={members} labels={labels} />
-            </SortableCard>
-          ))}
-          {tasks.length === 0 && (
-            <li className="slot grid min-h-24 place-items-center px-6 py-5 text-center text-sm text-balance text-ink-2">
-              {hidden > 0 ? `No matches here. ${hidden} hidden by filters.` : EMPTY_TEXT[status]}
-            </li>
-          )}
-        </ul>
-      </SortableContext>
+        <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
+          <ul ref={list} className="relative flex min-h-0 flex-col gap-3 overflow-x-hidden overflow-y-auto px-2.5 pt-1 pb-3">
+            {tasks.map((task) => (
+              <SortableCard key={task.id} task={task} landed={task.id === landedId} onOpen={onOpen} onKey={onCardKey}>
+                <TaskCard task={task} members={members} labels={labels} />
+              </SortableCard>
+            ))}
+            {tasks.length === 0 && hidden === 0 && !adding && (
+              <li className="slot grid min-h-20 place-items-center px-6 py-4 text-center text-sm text-balance text-ink-2">{EMPTY_TEXT[status]}</li>
+            )}
+          </ul>
+        </SortableContext>
+
+        <QuickAdd
+          status={status}
+          open={adding}
+          onOpenChange={onAdding}
+          onAdd={(title) => {
+            onAdd(title)
+            // It joins the end of the list, right above the field.
+            requestAnimationFrame(() => list.current?.scrollTo({ top: list.current.scrollHeight }))
+          }}
+          onDetails={onDetails}
+        />
+      </div>
     </section>
   )
 }
