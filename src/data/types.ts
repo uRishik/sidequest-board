@@ -69,7 +69,7 @@ export interface SampleBoard {
   comments: Comment[]
 }
 
-export type ActivityKind =
+type ActivityKind =
   | 'created'
   | 'status'
   | 'title'

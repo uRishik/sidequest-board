@@ -4,8 +4,8 @@ import { PRIORITIES, type Priority, type Task } from '@/data/types'
 /** Stands for "nobody" in the assignee filter. */
 export const UNASSIGNED = 'none'
 
-export const DUE_FILTERS = ['overdue', 'soon'] as const
-export type DueFilter = (typeof DUE_FILTERS)[number]
+const DUE_FILTERS = ['overdue', 'soon'] as const
+type DueFilter = (typeof DUE_FILTERS)[number]
 
 export interface Filters {
   query: string
