@@ -63,6 +63,7 @@ const mallory = await newGuest()
 const stranger = connect()
 
 const task = randomUUID()
+const note = randomUUID()
 const member = randomUUID()
 const label = randomUUID()
 
@@ -78,7 +79,7 @@ try {
       p_id: task, p_title: 'Alice’s secret', p_description: '', p_status: 'todo', p_priority: 'normal',
       p_due_date: null, p_position: 'a0', p_assignee_ids: [member], p_label_ids: [label],
     }),
-    await alice.client.from('comments').insert({ id: randomUUID(), task_id: task, body: 'For my eyes only' }),
+    await alice.client.from('comments').insert({ id: note, task_id: task, body: 'For my eyes only' }),
     await alice.client.from('tasks').update({ status: 'in_progress' }).eq('id', task),
   ]
   const setupError = setup.find((r) => r.error)?.error
@@ -99,6 +100,18 @@ try {
   const wipe = await mallory.client.from('tasks').delete().eq('id', task).select('id')
   check('Another guest cannot delete the task', !wipe.data?.length, wipe)
 
+  const hide = await mallory.client.from('tasks').update({ deleted_at: 'now' }).eq('id', task).select('id')
+  check('Another guest cannot mark the task as deleted', !hide.data?.length, hide)
+  const hush = await mallory.client.from('comments').update({ deleted_at: 'now' }).eq('id', note).select('id')
+  check('Another guest cannot delete the comment', !hush.data?.length, hush)
+
+  const moves = [{ id: task, status: 'done', position: 'a5' }]
+  await mallory.client.rpc('move_tasks', { p_moves: moves })
+  const place = await alice.client.from('tasks').select('status, position').eq('id', task)
+  check('Another guest cannot move the task', place.data?.[0]?.status === 'in_progress' && place.data[0].position === 'a0', place)
+  const shove = await stranger.rpc('move_tasks', { p_moves: moves })
+  check('Without a session, moving is refused', shove.error?.code === NOT_ALLOWED, shove)
+
   const comment = await mallory.client.from('comments').insert({ id: randomUUID(), task_id: task, body: 'Hello' })
   check('Another guest cannot comment on the task', comment.error?.code === NO_SUCH_PARENT, comment)
   const link = await mallory.client.from('task_labels').insert({ task_id: task, label_id: label })
@@ -114,8 +127,13 @@ try {
   const spying = await join(mallory.client, `board:${alice.id}`)
   check('Another guest cannot listen to the board', spying.refused, spying)
 
-  const intact = await alice.client.from('tasks').select('title, status').eq('id', task).single()
-  check('The task is unchanged after all of this', intact.data?.title === 'Alice’s secret' && intact.data.status === 'in_progress', intact)
+  const intact = await alice.client.from('tasks').select('title, status').eq('id', task)
+  check('The task is unchanged after all of this', intact.data?.[0]?.title === 'Alice’s secret' && intact.data[0].status === 'in_progress', intact)
+
+  await alice.client.from('tasks').update({ deleted_at: 'now' }).eq('id', task)
+  await alice.client.from('tasks').update({ deleted_at: null }).eq('id', task)
+  const back = await alice.client.from('comments').select('body').eq('task_id', task)
+  check('A deleted task comes back with its comments', back.data?.length === 1, back)
   check('Changes were announced to the owner’s open tabs', pings > 0, { pings })
 } finally {
   await alice.client.from('tasks').delete().eq('id', task)
