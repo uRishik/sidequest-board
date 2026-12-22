@@ -61,6 +61,10 @@ You need Node 22 or newer and a free [Supabase](https://supabase.com) project.
 Both values in `.env.local` are safe to ship to a browser. The secret and
 `service_role` keys are not needed anywhere in this project.
 
+To host your own copy on Vercel, set the same two values there and put your
+project's address in the `Content-Security-Policy` line of
+[`vercel.json`](vercel.json). It only lets the page talk to that one project.
+
 ## Checks
 
 ```bash
