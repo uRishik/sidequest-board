@@ -54,10 +54,10 @@ export function PriorityDie({ priority, size = 16 }: { priority: Priority; size?
 export function Logo({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden style={{ flexShrink: 0 }}>
-      <rect x="2" y="5" width="28" height="26" rx="7" fill="#c48a00" />
-      <rect x="2" y="1" width="28" height="26" rx="7" fill="#ffc933" />
-      <path d="M20.5 7.5h-6a3.25 3.25 0 0 0 0 6.5h3a3.25 3.25 0 0 1 0 6.5h-6" fill="none" stroke="#1a2250" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="21.5" cy="7.5" r="3" fill="#1a2250" />
+      <rect x="2" y="5" width="28" height="26" rx="7" fill="var(--logo-edge, #c48a00)" />
+      <rect x="2" y="1" width="28" height="26" rx="7" fill="var(--logo, #ffc933)" />
+      <path d="M20.5 7.5h-6a3.25 3.25 0 0 0 0 6.5h3a3.25 3.25 0 0 1 0 6.5h-6" fill="none" stroke="var(--logo-ink, #1a2250)" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="21.5" cy="7.5" r="3" fill="var(--logo-ink, #1a2250)" />
     </svg>
   )
 }

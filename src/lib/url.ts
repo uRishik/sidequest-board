@@ -39,3 +39,7 @@ export function updateSearch(edit: (params: URLSearchParams) => void, mode: 'pus
   }
   notify()
 }
+
+/** The home page, reached from the board. The back button returns too. */
+export const openHome = () => updateSearch((p) => p.set('home', ''), 'push')
+export const closeHome = () => updateSearch((p) => p.delete('home'))

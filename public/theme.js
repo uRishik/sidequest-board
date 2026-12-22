@@ -9,5 +9,5 @@
   }
   var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
   document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-  if (dark) document.querySelector('meta[name=theme-color]').content = '#1b2145'
+  if (dark) document.querySelector('meta[name=theme-color]').content = '#232a5c'
 })()

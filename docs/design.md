@@ -7,20 +7,32 @@ real thickness. One rule holds it together: **depth means you can pick it up or
 press it**. Tiles, teammate tokens and the main button have an edge. Everything
 else is flat.
 
-- **The first screen is the game.** A new guest is holding five real tiles. One
-  button deals them onto the board, and those are the tasks they start with.
-- **One color, one meaning.** Yellow means act: the main button and tasks due
-  today. The interface keeps red for late tasks, so the sample's bug label is orange.
+- **The home page is a game box.** The first screen is the lid, with a track, a
+  die that rolls and a hand of five real tiles. Scrolling unpacks the rest: one
+  task followed across the board, the parts laid out on the table, two tabs that
+  stay in step. Press the button and the lid lifts off while the tiles are dealt
+  onto the board. Those are the tasks a new guest starts with.
+- **Built from the real thing.** The tiles, due dates and score track on the home
+  page are the same components the board uses, so the two cannot drift apart.
+- **Every table has its own color.** Yellow lid, sky, cobalt, pink, night. Text
+  and buttons take their colors from the table they lie on.
+- **Columns are painted by status**, in the same colors as the score track, so a
+  task's place reads from across the room.
+- **One color, one meaning on the board.** Yellow means act: the main button and
+  tasks due today. The interface keeps red for late tasks, so the sample's bug
+  label is orange.
 - **Quiet by default.** Normal priority shows no icon on a card, because an icon
   on every card says nothing. High priority is a solid die face, so it reads
   without color too. Each status has its own shape for the same reason.
-- **Trays are as tall as their content.** Four full-height gray slabs made an
+- **Trays are as tall as their content.** Four full-height slabs made an
   empty board look heavier than a full one.
 - **One typeface**, Rubik, whose soft corners match the tiles. Weight and size do
   the work, not extra fonts.
 - **Motion answers the hand.** A held tile swings with the direction of travel,
-  the tray below it lights up, and the tile settles when it lands. People who ask
-  their system for less motion get none.
+  the tray below it lights up, and the tile settles when it lands, with confetti
+  if that was Done. On the home page things move when it opens, when it scrolls or
+  when you touch them, and never in a loop. People who ask their system for less
+  motion get none.
 
 Every pair of text and background passes WCAG AA in both themes, and the browser
 tests check that on every push.

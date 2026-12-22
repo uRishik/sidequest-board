@@ -90,3 +90,21 @@ test('two tabs of the same guest stay in step', async ({ board, context }) => {
   await board.page.keyboard.press('Shift+ArrowRight')
   await expect(second.getByRole('region', { name: 'In Review' })).toContainText('Boss fight music')
 })
+
+test('finishing a task throws confetti, reopening it does not', async ({ board, page }) => {
+  await board.dealSample()
+  const thrown = await page.evaluateHandle(() => {
+    const seen = { count: 0 }
+    new MutationObserver((changes) => {
+      for (const { addedNodes } of changes) for (const node of addedNodes) if ((node as Element).classList?.contains('confetti')) seen.count++
+    }).observe(document.body, { childList: true })
+    return seen
+  })
+  await board.drag(board.card('Boss fight'), board.card('Pick a name'))
+  await expect.poll(() => thrown.evaluate((seen) => seen.count)).toBe(1)
+  await expect(page.locator('.confetti')).toHaveCount(0)
+  await board.drag(board.card('Boss fight'), board.card('Let players remap'))
+  await expect(board.titles('To Do').filter({ hasText: 'Boss fight' })).toHaveCount(1)
+  await page.waitForTimeout(500)
+  expect(await thrown.evaluate((seen) => seen.count)).toBe(1)
+})

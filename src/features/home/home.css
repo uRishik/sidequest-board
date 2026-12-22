@@ -1,0 +1,169 @@
+/* The first page. Every section is a differently painted table; see the
+   grounds in index.css. Nothing here loops: things move when the page opens,
+   when it scrolls, or when someone touches them. */
+
+/* The page scrolls as a whole; the board scrolls inside its columns. */
+@media (prefers-reduced-motion: no-preference) { html:has(.home) { scroll-behavior: smooth; } }
+html:has(.home) body { overflow: visible; }
+.home { overflow-x: clip; }
+
+.home-width { width: 100%; max-width: 1400px; margin-inline: auto; padding-inline: clamp(24px, 5vw, 72px); }
+/* Each table lies on top of the one before it. */
+.home section { position: relative; isolation: isolate; border-radius: clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px) 0 0; margin-top: calc(-1 * clamp(28px, 4vw, 56px)); }
+.home-title { font-size: clamp(38px, 5.6vw, 80px); line-height: 0.98; font-weight: 800; letter-spacing: -0.04em; text-wrap: balance; }
+
+/* --- The track ------------------------------------------------------------ */
+
+.space-face { fill: var(--tone, var(--paper)); }
+.space-side { fill: color-mix(in oklab, var(--tone, var(--paper-edge)), #0b1036 30%); }
+.pawn-body { fill: var(--tone); }
+.pawn-side { fill: color-mix(in oklab, var(--tone), #0b1036 42%); }
+.pawn-shade { fill: #0b1036; opacity: 0.16; }
+
+.space, .pawn-in, .pawn-hop, .crowd-pawn { transform-box: fill-box; transform-origin: 50% 90%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .space { animation: space-in 420ms calc(120ms + var(--n) * 32ms) cubic-bezier(0.2, 0.9, 0.3, 1.5) backwards; }
+  .pawn-in { animation: pawn-in 460ms 1050ms cubic-bezier(0.3, 0, 0.6, 1.3) backwards; }
+  .hand > * { animation: hand-in 620ms calc(380ms + var(--n) * 70ms) cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards; }
+  .pawn-hop:hover { animation: pawn-hop 420ms ease-out; }
+}
+@keyframes space-in { from { transform: translateY(-26px) scale(0); } }
+@keyframes pawn-in { from { transform: translateY(-160px); opacity: 0; } 20% { opacity: 1; } }
+@keyframes hand-in { from { transform: translateY(340px); } }
+@keyframes pawn-hop { 40% { transform: translateY(-22px) rotate(-6deg); } 80% { transform: scale(1.06, 0.92); } }
+
+/* --- The die --------------------------------------------------------------- */
+
+.die-button { padding: 10px; gap: 22px; color: var(--ink); touch-action: manipulation; }
+.die { --size: 62px; display: block; width: var(--size); height: var(--size); perspective: 520px; transition: transform 160ms ease-out; }
+.die-button:hover .die { transform: translateY(-4px) rotate(-4deg); }
+.die-button:active .die { transform: scale(0.94); }
+.die-cube {
+  display: block; position: relative; width: 100%; height: 100%; transform-style: preserve-3d;
+  transform: rotateX(-18deg) rotateY(24deg) rotateX(var(--x)) rotateY(var(--y));
+  transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1.08);
+}
+.die-face {
+  position: absolute; inset: 0; border-radius: 12px; background: #fff; fill: #1a2250; box-shadow: inset 0 0 0 1px #d5dcf3, inset 0 0 14px #c5d0f2; backface-visibility: hidden;
+  &[data-face='1'] { transform: translateZ(calc(var(--size) / 2)); }
+  &[data-face='6'] { transform: rotateY(180deg) translateZ(calc(var(--size) / 2)); }
+  &[data-face='3'] { transform: rotateY(90deg) translateZ(calc(var(--size) / 2)); }
+  &[data-face='4'] { transform: rotateY(-90deg) translateZ(calc(var(--size) / 2)); }
+  &[data-face='2'] { transform: rotateX(90deg) translateZ(calc(var(--size) / 2)); }
+  &[data-face='5'] { transform: rotateX(-90deg) translateZ(calc(var(--size) / 2)); }
+}
+@media (min-width: 768px) { .die { --size: 84px; } }
+
+/* --- The hand, held at the bottom edge of the screen ----------------------- */
+
+.hand {
+  --spread: 8deg;
+  display: grid; width: 224px; height: 150px; margin-inline: auto; flex-shrink: 0;
+  & > * {
+    --turn: rotate(calc((var(--n) - 2) * var(--spread)));
+    grid-area: 1 / 1; align-self: start; min-height: 230px;
+    transform-origin: 50% 260%;
+    transform: var(--turn);
+    transition: transform 200ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    &:hover { transform: var(--turn) translateY(-34px); }
+  }
+}
+@media (max-width: 767px) { .hand { --spread: 5.5deg; width: 190px; height: 118px; } }
+@media (min-width: 1024px) { .hand { --spread: 9deg; position: absolute; right: 25%; bottom: 0; width: 250px; height: 172px; } }
+
+/* --- One task, four moves --------------------------------------------------- */
+
+.story-board {
+  --gap: 12px; --pad: 10px; --tray-width: calc((100% - 3 * var(--gap)) / 4); --tile: 150px;
+  position: relative; display: flex; gap: var(--gap); height: 430px;
+}
+.story-tray { flex: 0 0 var(--tray-width); padding: 12px var(--pad); height: 100%; transition: background-color 400ms, box-shadow 400ms; }
+.story-rest { display: flex; flex-direction: column; gap: 10px; transition: transform 460ms cubic-bezier(0.2, 0.9, 0.3, 1.08); &[data-pushed='true'] { transform: translateY(calc(var(--tile) + 12px)); } }
+.story-traveller {
+  position: absolute; top: 42px; left: var(--pad); width: calc(var(--tray-width) - 2 * var(--pad));
+  transform: translateX(calc(var(--step) * (100% + 2 * var(--pad) + var(--gap))));
+  transition: transform 720ms cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+.story-tile { min-height: var(--tile); }
+/* Narrow columns wrap the title onto a third line. */
+@media (min-width: 1024px) and (max-width: 1399px) { .story-board { --tile: 192px; } }
+.story-step { transition: opacity 300ms; }
+@media (min-width: 1024px) { .story-step[data-now='false'] h3 { color: var(--ink-2); } }
+/* On a phone the camera follows the task instead: the board slides beneath it. */
+@media (max-width: 1023px) {
+  .story-board {
+    --tray-width: min(230px, 62vw); height: calc(100% - 44px); width: max-content;
+    transform: translateX(calc(50vw - var(--tray-width) / 2 - var(--step) * (var(--tray-width) + var(--gap))));
+    transition: transform 720ms cubic-bezier(0.45, 0.05, 0.25, 1);
+  }
+  .story-tray { height: calc(100% - 12px); overflow: hidden; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .story-tile { animation: carry 760ms ease-in-out; }
+}
+@keyframes carry {
+  25%, 60% { transform: translateY(-16px) rotate(7deg); box-shadow: inset 0 0 0 1px var(--card-rim), 0 5px 0 var(--card-edge), 0 30px 30px -8px var(--lift); }
+  88% { transform: translateY(2px) scale(0.985); }
+}
+
+/* --- In the box -------------------------------------------------------------- */
+
+.flat-die {
+  display: block; border-radius: 24%; background: #fff; fill: #1a2250; box-shadow: 0 7px 0 #8e9ce8; transition: transform 180ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
+  &[data-dark='true'] { background: #1a2250; fill: #fff; box-shadow: 0 7px 0 #0b1036; }
+  &:hover { transform: translateY(-6px) rotate(-7deg); }
+}
+.key {
+  display: flex; align-items: center; justify-content: center; height: 52px; min-width: 52px; padding-inline: 14px;
+  @media (min-width: 640px) { height: 60px; min-width: 60px; padding-inline: 18px; }
+  border-radius: 13px; background: #fff; color: #1a2250; font: 600 19px var(--font-sans);
+  box-shadow: 0 5px 0 #8e9ce8; transition: transform 90ms, box-shadow 90ms;
+  &:hover { transform: translateY(4px); box-shadow: 0 1px 0 #8e9ce8; }
+}
+.flip { display: flex; align-items: center; gap: 16px; border-radius: 16px; }
+.flip-coin {
+  display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: #ffc933; color: #1a2250; box-shadow: 0 7px 0 #c48a00;
+  transition: transform 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  .flip[data-side='dark'] & { background: #1a2250; color: #ffc933; box-shadow: 0 7px 0 #0b1036; transform: rotateY(360deg); }
+  .flip:hover & { translate: 0 -4px; }
+  .flip:active & { translate: 0 4px; }
+}
+.take-back { transition: transform 320ms cubic-bezier(0.2, 0.9, 0.3, 1.25), opacity 200ms; &[data-gone='true'] { transform: translate(60px, 50px) rotate(16deg) scale(0.7); opacity: 0; } }
+
+/* Parts drop onto the table as they scroll in. Only a flourish: without
+   support for scroll timelines they are simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .part { animation: drop-in auto cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; animation-timeline: view(); animation-range: entry 0% cover 32%; }
+    .crowd-pawn { animation: rise auto cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; animation-timeline: --crowd; animation-range: entry 0% entry 85%; }
+    .window { animation: drop-in auto cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+  }
+}
+@keyframes drop-in { from { translate: 0 90px; rotate: -5deg; scale: 1.12; } }
+@keyframes rise { from { transform: translateY(120%); } }
+
+/* --- Two tabs, one board ------------------------------------------------------ */
+
+.tabs-scene { position: relative; aspect-ratio: 0.95; }
+@media (min-width: 640px) { .tabs-scene { aspect-ratio: 1.45; } }
+.window {
+  position: absolute; width: 84%; border-radius: 16px; background: var(--paper); box-shadow: 0 6px 0 var(--window-edge), 0 40px 50px -20px var(--lift);
+  @media (min-width: 640px) { width: 74%; }
+  &.window-mine { left: 0; top: 0; }
+  &.window-other { right: 0; bottom: 0; }
+}
+.window-board { --gap: 10px; --tray-width: calc((100% - 2 * var(--gap)) / 3); position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin: 0 12px 12px; min-height: 160px; }
+@media (min-width: 640px) { .window-board { min-height: 220px; } }
+.window-rest { transition: transform 360ms ease-out; &[data-pushed='true'] { transform: translateY(64px); } }
+.window-tile {
+  position: absolute; top: 34px; left: 10px; width: calc(var(--tray-width) - 20px); height: 56px; padding: 12px 10px; border-radius: 10px; background: var(--tone);
+  box-shadow: 0 4px 0 color-mix(in oklab, var(--tone), #0b1036 40%);
+  transform: translateX(calc(var(--step) * (100% + 20px + var(--gap)))); transition: transform 460ms cubic-bezier(0.3, 0.1, 0.2, 1.1);
+  & i { display: block; height: 8px; margin-bottom: 7px; border-radius: 4px; background: rgb(255 255 255 / 0.75); }
+}
+.window-other :is(.window-tile, .window-rest) { transition-delay: 590ms; }
+
+/* --- The end -------------------------------------------------------------------- */
+
+.crowd { view-timeline: --crowd; display: block; width: 100%; min-width: 760px; margin-top: 24px; margin-inline: 50%; translate: -50%; overflow: visible; }

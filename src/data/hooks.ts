@@ -18,7 +18,7 @@ const WRITE = ['write'] as const
 
 // --- Reading ---------------------------------------------------------------
 
-export const useTasks = () => useQuery({ queryKey: keys.tasks, queryFn: api.fetchTasks })
+export const useTasks = (enabled = true) => useQuery({ queryKey: keys.tasks, queryFn: api.fetchTasks, enabled })
 export const useMembers = () => useQuery({ queryKey: keys.tags('members'), queryFn: () => api.fetchTags('members') })
 export const useLabels = () => useQuery({ queryKey: keys.tags('labels'), queryFn: () => api.fetchTags('labels') })
 export const useComments = (taskId: string) =>
@@ -324,10 +324,11 @@ export function useUnsavedWarning() {
  * Keeps other open tabs in step. The database pings this guest's private
  * channel after every change; the ping only names the table that changed.
  */
-export function useLiveBoard(userId: string) {
+export function useLiveBoard(userId: string | undefined) {
   const client = useQueryClient()
 
   useEffect(() => {
+    if (!userId) return
     let missed = false
     const channel = supabase
       .channel(`board:${userId}`, { config: { private: true } })

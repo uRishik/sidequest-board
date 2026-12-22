@@ -68,6 +68,12 @@ test.describe('on a phone', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   })
 
+  test('the die on the home page can be tapped', async ({ board, page }) => {
+    await page.goto('/')
+    await board.button('Roll the die').tap()
+    await expect(page.locator('main output').first()).toHaveText(/spaces?\.$/)
+  })
+
   test('search opens from the header', async ({ board, page }) => {
     await board.dealSample()
     await expect(page.getByPlaceholder('Search tasks')).toBeHidden()

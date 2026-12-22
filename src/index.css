@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/rubik';
+@import './features/home/home.css' layer(components);
 
 /* ---------------------------------------------------------------------------
    Design tokens
@@ -12,16 +13,18 @@
 
 :root {
   color-scheme: light;
-  --table: #dbe6fc;
-  --tray: #c5d5f7;
+  --table: #e8eeff;
+  --tray: #cfdbf8;
   --tray-lip: #a7bdec;
+  --tray-base: #ffffff;
+  --tray-paint: 30%;
+  --lip-paint: 72%;
+  --paper: #ffffff;
+  --paper-edge: #e2b13a;
   --card: #ffffff;
   --card-rim: #dbe5f9;
   --card-edge: #94abe0;
   --field: #eef3fd;
-  --ink: #1a2250;
-  --ink-2: #434d7a;
-  --ink-3: #566090; /* on cards only */
   --link: #2456dd;
   --line: #c6d3ef;
   --lift: rgb(26 34 80 / 0.34);
@@ -31,22 +34,60 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --table: #1b2145;
+  --table: #171c3d;
   --tray: #0f1329;
   --tray-lip: #060817;
+  --tray-base: #101531;
+  --tray-paint: 22%;
+  --lip-paint: 50%;
+  --paper: #4b579c;
+  --paper-edge: #2e3872;
   --card: #363f73;
   --card-rim: #4d5996;
   --card-edge: #252d5e;
   --field: #2a3266;
-  --ink: #eef1fb;
-  --ink-2: #b8c1e2;
-  --ink-3: #aeb8de;
   --link: #a9c1ff;
   --line: #4d5996;
   --lift: rgb(3 4 14 / 0.65);
   --scrim: rgb(6 8 23 / 0.62);
   --focus: #8fb0ff;
 }
+
+/* Tiles bring their own ink, so they read the same on any ground. */
+:root, .tile { --ink: #1a2250; --ink-2: #434d7a; --ink-3: #566090; }
+:root[data-theme='dark'], [data-theme='dark'] .tile { --ink: #eef1fb; --ink-2: #b8c1e2; --ink-3: #aeb8de; }
+
+/* Lit up, for playing pieces and for the score track on a dark ground. Too
+   light to carry text, so never used behind any. */
+.bright, .bright [data-tone] {
+  &[data-tone='red'] { --tone: #ff4d6d; }
+  &[data-tone='orange'] { --tone: #ff7d3b; }
+  &[data-tone='green'] { --tone: #22c485; }
+  &[data-tone='teal'] { --tone: #14b8c9; }
+  &[data-tone='blue'] { --tone: #4a86ff; }
+  &[data-tone='plum'] { --tone: #a963f5; }
+  &[data-tone='pink'] { --tone: #ff5fb0; }
+}
+
+/* Painted tables. Each sets the inks and trays that read well on it. */
+.ground-sky { --table: #c4e4ff; --tray: #a6cdf2; --tray-lip: #82b3e2; background: var(--table); [data-theme='dark'] & { --table: #1a2350; --tray: #0f1533; --tray-lip: #060a1f; } }
+.ground-lid {
+  --table: #ffc933; --ink: #1a2250; --ink-2: #3a3a4a; --focus: #1a2250;
+  --field: #f0ba24; --ink-3: #5c4d1c; --logo: #1a2250; --logo-edge: #0a0f33; --logo-ink: #ffc933;
+  background: var(--table); color: var(--ink);
+  [data-theme='dark'] & { --table: #232a5c; --ink: #ffd257; --ink-2: #d3d9f3; --focus: #ffd257; --field: #323b78; --ink-3: #aeb8de; --logo: initial; --logo-edge: initial; --logo-ink: initial; }
+}
+.ground-cobalt {
+  --table: #2c3cc9; --tray: #2331a8; --tray-lip: #1b2788; --ink: #ffffff; --ink-2: #dce2ff; --focus: #ffd257;
+  background: var(--table); color: var(--ink);
+  [data-theme='dark'] & { --table: #2733a6; --tray: #1d2782; --tray-lip: #151d68; }
+}
+.ground-pink {
+  --table: #ffcbe1; --ink: #1a2250; --ink-2: #4b3558; --window-edge: #e58fb8; --focus: #1a2250;
+  background: var(--table); color: var(--ink);
+  [data-theme='dark'] & { --table: #572653; --ink: #ffe3f1; --ink-2: #f0c5de; --window-edge: #321432; --focus: #ffd257; }
+}
+.ground-night { --table: #151a42; --field: #2a3266; --ink-3: #aeb8de; --ink: #ffffff; --ink-2: #c6cdf0; --focus: #ffd257; background: var(--table); color: var(--ink); [data-theme='dark'] & { --table: #0e1230; } }
 
 @theme inline {
   --font-sans: 'Rubik Variable', ui-sans-serif, system-ui, sans-serif;
@@ -77,8 +118,10 @@
   --text-lg--line-height: 24px;
   --text-xl: 22px;
   --text-xl--line-height: 28px;
-  --text-hero: clamp(60px, 8.6vw, 132px);
-  --text-hero--line-height: 0.88;
+  --text-3xl: 32px;
+  --text-3xl--line-height: 36px;
+  --text-hero: clamp(72px, 10vw, 156px);
+  --text-hero--line-height: 0.84;
 }
 
 /* One set of player colours for labels, teammates, statuses and due dates.
@@ -128,22 +171,27 @@
 }
 
 @layer components {
-  .tray {
-    background: var(--tray);
-    border-radius: 16px;
-    box-shadow: inset 0 2px 0 var(--tray-lip);
+  /* Every column is painted in the colour of its status. */
+  .tray, .tab-now {
+    background: color-mix(in oklab, var(--paint, var(--tray)) var(--tray-paint), var(--tray-base));
     transition: background-color 120ms, box-shadow 120ms;
+    &[data-tone='slate'] { --paint: #7f93c9; }
+    &[data-tone='blue'] { --paint: #4a86ff; }
+    &[data-tone='plum'] { --paint: #a963f5; }
+    &[data-tone='green'] { --paint: #22c485; }
   }
+  .tray { border-radius: 18px; box-shadow: inset 0 3px 0 color-mix(in oklab, var(--paint) var(--lip-paint), var(--tray-base)); }
   /* The tray a held tile would drop into. */
   .tray[data-target='true'] {
-    background: color-mix(in oklab, var(--tone) 16%, var(--tray));
-    box-shadow: inset 0 0 0 2px var(--tone);
+    background: color-mix(in oklab, var(--paint) calc(var(--tray-paint) + 20%), var(--tray-base));
+    box-shadow: inset 0 0 0 3px var(--tone);
   }
 
   /* Task tile: rises on hover, sinks when pressed. */
   .tile {
     position: relative; /* keeps hidden screen reader text inside the tile */
     background: var(--card);
+    color: var(--ink);
     border-radius: 10px;
     box-shadow: inset 0 0 0 1px var(--card-rim), 0 3px 0 var(--card-edge);
     transition: transform 110ms ease-out, box-shadow 110ms ease-out;
@@ -160,31 +208,33 @@
   .tile-landed { animation: land 280ms ease-out; }
 
   /* The gap a held tile came from, and the place it will drop into. */
-  .slot { border-radius: 10px; box-shadow: inset 0 2px 0 var(--tray-lip), inset 0 0 0 1px var(--tray-lip); }
+  .slot { border-radius: 10px; --rim: color-mix(in oklab, var(--ink), transparent 78%); box-shadow: inset 0 2px 0 var(--rim), inset 0 0 0 1px var(--rim); }
 
   /* Tiles fly in from outside their column, so nothing may clip or cover them. */
   [data-dealing] ul { overflow: visible !important; }
   [data-dealing] li { position: relative; z-index: 1; }
 
-  /* The hand of tiles on the first screen. One lifts out when pointed at. */
-  .hand > * {
-    --turn: rotate(calc((var(--n) - 2) * var(--spread)));
-    grid-area: 1 / 1;
-    transform-origin: 50% 190%;
-    transform: var(--turn);
-    transition: transform 180ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
-    &:hover { transform: var(--turn) translateY(-26px); }
-  }
-
   .btn-primary {
-    background: #ffc933;
-    color: #1a2250;
-    box-shadow: 0 3px 0 #c48a00;
+    --face: #ffc933; --edge: #c48a00; --text: #1a2250; --hover: #ffd257;
+    background: var(--face);
+    color: var(--text);
+    box-shadow: 0 3px 0 var(--edge);
     transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 90ms;
-    &:hover:not(:disabled) { background: #ffd257; }
-    &:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #c48a00; }
+    &:hover:not(:disabled) { background: var(--hover); }
+    &:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
     /* Flat, because it cannot be pressed yet. */
     &:disabled { background: var(--field); color: var(--ink-3); box-shadow: none; }
+  }
+
+  /* On a yellow or pink ground the main button has to be dark to stand out. */
+  :root:not([data-theme='dark']) .btn-ink { --face: #1a2250; --edge: #0a0f33; --text: #ffffff; --hover: #2a3474; }
+
+  /* Above the board, below the tiles that are being dealt onto it. */
+  .lid { position: fixed; inset: 0; z-index: 0; border-radius: 0 0 48px 48px; pointer-events: none; }
+
+  .confetti {
+    position: fixed; inset: 0; z-index: 70; overflow: hidden; pointer-events: none;
+    & i { position: absolute; width: 9px; height: 13px; border-radius: 3px; background: var(--tone); }
   }
 
   .token {
@@ -221,6 +271,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
-  .tile-held, .hand > *:hover { transition: none; }
+  .tile-held { transition: none; }
   .tile-held { transform: none; }
 }

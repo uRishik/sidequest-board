@@ -28,7 +28,7 @@ export function ScoreTrack({ tasks, overdueOnly, onToggleOverdue }: ScoreTrackPr
 
   return (
     <div className="flex min-w-0 flex-1 items-center gap-x-5 max-md:gap-x-3">
-      <div aria-hidden className="flex h-3 max-w-[460px] min-w-0 flex-1 gap-[3px] max-md:max-w-none">
+      <div aria-hidden className="bright flex h-3 max-w-[460px] min-w-0 flex-1 gap-[3px] max-md:max-w-none">
         {spaces.map(({ key, status, grow }) => (
           <span
             key={key}
@@ -41,7 +41,7 @@ export function ScoreTrack({ tasks, overdueOnly, onToggleOverdue }: ScoreTrackPr
       <p className="flex items-center gap-4 whitespace-nowrap text-ink-2 max-md:gap-3 max-md:text-sm">
         <span><Count>{done}</Count> of <Count>{tasks.length}</Count> done</span>
         {overdue > 0 || overdueOnly ? (
-          <button type="button" aria-pressed={overdueOnly} onClick={onToggleOverdue} data-tone="red" className="-mx-1.5 rounded-md px-1.5 py-1 text-tone-text hover:bg-tone-soft aria-pressed:bg-tone-soft">
+          <button type="button" aria-pressed={overdueOnly} onClick={onToggleOverdue} data-tone="red" className="rounded-md bg-tone-soft px-2 py-0.5 text-tone-text aria-pressed:bg-tone aria-pressed:text-[#fff]">
             <span className="font-semibold tabular-nums">{overdue}</span> overdue
           </button>
         ) : (

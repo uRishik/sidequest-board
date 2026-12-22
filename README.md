@@ -4,6 +4,8 @@ A task board that handles like a board game. Tasks are tiles you pick up, swing
 across the table and drop into a column. Open it and you have your own private
 board, with nothing to sign up for.
 
+![The home page: a game track, a die to roll and a hand of task tiles](docs/home.png)
+
 ![Dragging a task between columns](docs/drag.png)
 
 ## Try it on your computer
@@ -23,6 +25,9 @@ project's own schema and security rules, so it starts empty every time.
 
 ## What it does
 
+- **A home page you can play with.** Roll the die, follow one task across the
+  board as you scroll, then let the page deal you a board to start from. The logo
+  brings you back to it.
 - **Four columns** (To Do, In Progress, In Review, Done) with drag and drop by
   mouse, touch or keyboard. Order inside a column is saved too.
 - **Guest boards.** The first visit creates an anonymous Supabase user. Row
@@ -35,7 +40,7 @@ project's own schema and security rules, so it starts empty every time.
 - **Search and filters** by title, priority, assignee, label and due date. They
   live in the address bar, so a filtered view survives a reload.
 - **A progress track** with one space per task, plus done, total and overdue
-  counts.
+  counts. Finishing a task throws a little confetti.
 - **Works when the network does not.** Changes show at once, undo themselves if
   the server refuses them, and wait their turn if you go offline. Closing the tab
   warns you if something is still unsaved.
@@ -83,7 +88,7 @@ project's address in the `Content-Security-Policy` line of
 | Command | Checks |
 | --- | --- |
 | `npm run check` | Types, lint, unit tests, and database tests that attack the schema as a second guest |
-| `npm run test:e2e` | The app in Chrome: dragging, keyboard, undo, two tabs, lost connections, phone layout, accessibility |
+| `npm run test:e2e` | The app in Chrome: dragging, keyboard, undo, two tabs, lost connections, home page, phone layout, accessibility |
 | `npm run verify:rls` | Your live project, attacked with nothing but the public key |
 
 The first two run on every push and need no Supabase project. The database is
@@ -98,7 +103,7 @@ check runs once a day.
 | `supabase/tests` | Database tests |
 | `supabase/local` | The in-memory stand-in for Supabase behind the demo and the tests |
 | `src/data` | Everything that talks to Supabase, and the optimistic updates |
-| `src/features` | Board, task panel, filters, team and progress track |
+| `src/features` | Home page, board, task panel, filters, team and progress track |
 | `src/components` | Buttons, menus, tokens and other shared pieces |
 | `src/lib` | Ordering, dates, errors and other plain functions |
 | `e2e` | Browser tests |

@@ -6,6 +6,7 @@ import {
 import { arrayMove } from '@dnd-kit/sortable'
 import { useMoveTask } from '@/data/hooks'
 import { STATUSES, STATUS_NAMES, type Status, type Task } from '@/data/types'
+import { confetti } from '@/lib/confetti'
 import { groupByStatus, planMove } from '@/lib/ordering'
 
 export type Layout = Record<Status, string[]>
@@ -69,6 +70,8 @@ export function useBoardDrag(tasks: Task[], isVisible: (task: Task) => boolean) 
     const own = changes.find((change) => change.id === id)!
     move({ id, patch: { status: to, position: own.position }, others: changes.filter((change) => change !== own) })
     setLandedId(id)
+    // Thrown once the card has come down.
+    if (to === 'done' && byId.get(id)?.status !== 'done') setTimeout(() => confetti(document.querySelector(`[data-card="${id}"]`)), 240)
     setTimeout(() => setLandedId((current) => (current === id ? null : current)), 600)
   }
 
