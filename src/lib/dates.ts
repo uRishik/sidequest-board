@@ -15,7 +15,7 @@ export function urgencyOf(task: Pick<Task, 'due_date' | 'status'>, today: Date):
   return days <= SOON_DAYS ? 'soon' : 'later'
 }
 
-/** Short text for a card badge: "2 days overdue", "Due today", "Dec 28". */
+/** Short text for a card badge: "2 days overdue", "Due in 2 days", "Dec 28". */
 export function dueText(task: Pick<Task, 'due_date' | 'status'>, today: Date): string {
   const date = parseISO(task.due_date!)
   const days = differenceInCalendarDays(date, today)
@@ -23,6 +23,7 @@ export function dueText(task: Pick<Task, 'due_date' | 'status'>, today: Date): s
     if (days < 0) return days === -1 ? '1 day overdue' : `${-days} days overdue`
     if (days === 0) return 'Due today'
     if (days === 1) return 'Due tomorrow'
+    if (days <= SOON_DAYS) return `Due in ${days} days`
   }
   return format(date, isSameYear(date, today) ? 'MMM d' : 'MMM d, yyyy')
 }

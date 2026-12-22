@@ -5,7 +5,7 @@ import { PriorityDie, STATUS_TONES, StatusGlyph } from '@/components/glyphs'
 import { Menu, MenuClose, Option } from '@/components/Menu'
 import { PRIORITIES, PRIORITY_NAMES, STATUSES, STATUS_NAMES, type Priority, type Status, type Task } from '@/data/types'
 import type { TagTable } from '@/data/api'
-import { longDate, quickDates } from '@/lib/dates'
+import { longDate, quickDates, urgencyOf } from '@/lib/dates'
 import { useToday } from '@/lib/useToday'
 import { DueBadge } from './DueBadge'
 import { TagPicker, TagView, useTags } from './TagPicker'
@@ -40,12 +40,10 @@ export function StatusField({ value, onChange }: { value: Status; onChange: (sta
     >
       <div role="radiogroup" aria-label="Status">
         {STATUSES.map((status) => (
-          <MenuClose key={status} asChild>
-            <Option selected={status === value} onSelect={() => onChange(status)}>
-              <StatusGlyph status={status} />
-              {STATUS_NAMES[status]}
-            </Option>
-          </MenuClose>
+          <Option key={status} selected={status === value} onSelect={() => onChange(status)}>
+            <StatusGlyph status={status} />
+            {STATUS_NAMES[status]}
+          </Option>
         ))}
       </div>
     </Menu>
@@ -65,12 +63,10 @@ export function PriorityField({ value, onChange }: { value: Priority; onChange: 
     >
       <div role="radiogroup" aria-label="Priority">
         {PRIORITIES.toReversed().map((priority) => (
-          <MenuClose key={priority} asChild>
-            <Option selected={priority === value} onSelect={() => onChange(priority)}>
-              <PriorityDie priority={priority} />
-              {PRIORITY_NAMES[priority]}
-            </Option>
-          </MenuClose>
+          <Option key={priority} selected={priority === value} onSelect={() => onChange(priority)}>
+            <PriorityDie priority={priority} />
+            {PRIORITY_NAMES[priority]}
+          </Option>
         ))}
       </div>
     </Menu>
@@ -85,6 +81,7 @@ interface DueFieldProps {
 export function DueField({ task, onChange }: DueFieldProps) {
   const today = useToday()
   const value = task.due_date
+  const urgent = (urgencyOf(task, today) ?? 'later') !== 'later'
   return (
     <Menu
       className="w-56"
@@ -92,8 +89,8 @@ export function DueField({ task, onChange }: DueFieldProps) {
         <FieldButton aria-label={value ? `Due date: ${longDate(value)}` : 'Set a due date'}>
           {value ? (
             <>
-              <DueBadge task={task} />
-              <Hint>{longDate(value)}</Hint>
+              {urgent ? <DueBadge task={task} /> : <CalendarDays size={16} aria-hidden className="text-ink-3" />}
+              <span className={clsx(urgent && 'text-ink-3')}>{longDate(value)}</span>
             </>
           ) : (
             <Hint>
@@ -105,9 +102,7 @@ export function DueField({ task, onChange }: DueFieldProps) {
     >
       <div role="radiogroup" aria-label="Due date">
         {quickDates(today).map((option) => (
-          <MenuClose key={option.label} asChild>
-            <Option selected={option.value === value} onSelect={() => onChange(option.value)}>{option.label}</Option>
-          </MenuClose>
+          <Option key={option.label} selected={option.value === value} onSelect={() => onChange(option.value)}>{option.label}</Option>
         ))}
       </div>
       <div className="mt-1.5 flex flex-col gap-1.5 border-t border-line p-1 pt-2.5">

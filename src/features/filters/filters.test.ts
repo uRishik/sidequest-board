@@ -39,7 +39,7 @@ describe('due dates', () => {
     ['2026-12-20', 'overdue', '1 day overdue'],
     ['2026-12-21', 'today', 'Due today'],
     ['2026-12-22', 'soon', 'Due tomorrow'],
-    ['2026-12-24', 'soon', 'Dec 24'],
+    ['2026-12-24', 'soon', 'Due in 3 days'],
     ['2026-12-25', 'later', 'Dec 25'],
     ['2027-01-04', 'later', 'Jan 4, 2027'],
   ])('%s is %s and reads "%s", even late in the evening', (due_date, urgency, text) => {
