@@ -26,7 +26,7 @@ export const TaskCard = memo(function TaskCard({ task, members, labels }: TaskCa
         </span>
       )}
       <span className={clsx('line-clamp-3 text-md font-medium wrap-break-word', done && 'text-ink-3')}>{task.title}</span>
-      <span className="flex min-h-6 items-center gap-2.5 text-xs text-ink-3">
+      <span className="flex min-h-6 flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-ink-3">
         <PriorityDie priority={task.priority} />
         <DueBadge task={task} />
         {task.description && (
@@ -42,7 +42,7 @@ export const TaskCard = memo(function TaskCard({ task, members, labels }: TaskCa
             <span className="sr-only">{task.commentCount === 1 ? 'comment' : 'comments'}</span>
           </span>
         )}
-        <span className="ml-auto"><TokenStack members={assignees} /></span>
+        {assignees.length > 0 && <span className="ml-auto"><TokenStack members={assignees} /></span>}
       </span>
     </span>
   )
