@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { createDatabase, GUEST_A, GUEST_B } from './harness'
+import { createDatabase, GUEST_A, GUEST_B } from '../local/database'
 
 type Database = Awaited<ReturnType<typeof createDatabase>>
 let db: Database
@@ -148,6 +148,80 @@ describe('activity log', () => {
     ]) {
       await expect(db.as(GUEST_A, sql)).rejects.toThrow(/permission denied/)
     }
+  })
+})
+
+describe('undo', () => {
+  const remove = (table: string, id: string, guest = GUEST_A) =>
+    db.as(guest, `update ${table} set deleted_at = '2000-01-01' where id = $1`, [id])
+
+  it('brings a deleted task back with everything attached to it', async () => {
+    await db.as(GUEST_A, `insert into task_labels (task_id, label_id) values ($1, $2)`, [TASK_A, LABEL_A])
+    await remove('tasks', TASK_A)
+    const [hidden] = (await db.as<{ recent: boolean }>(GUEST_A, `select deleted_at > now() - interval '1 minute' as recent from tasks`)).rows
+    expect(hidden).toEqual({ recent: true }) // the server's clock, not the browser's
+
+    await db.as(GUEST_A, `update tasks set deleted_at = null where id = $1`, [TASK_A])
+    const kept = await db.as(GUEST_A, `select 1 from comments union all select 1 from task_labels`)
+    expect(kept.rows).toHaveLength(2)
+  })
+
+  it('does not let a guest delete or restore for someone else', async () => {
+    expect((await remove('tasks', TASK_B)).affectedRows).toBe(0)
+    await remove('tasks', TASK_B, GUEST_B)
+    expect((await db.as(GUEST_A, `update tasks set deleted_at = null where id = $1`, [TASK_B])).affectedRows).toBe(0)
+    expect((await db.as(GUEST_A, `update comments set deleted_at = now()`)).affectedRows).toBe(1) // only their own
+  })
+
+  it('lets a comment be hidden but never rewritten', async () => {
+    await expect(db.as(GUEST_A, `update comments set body = 'x'`)).rejects.toThrow(/permission denied/)
+  })
+
+  it('erases all but the 20 newest deletions', async () => {
+    for (let n = 100; n < 123; n++) {
+      await db.as(GUEST_A, `insert into tasks (id, title) values ($1, 'Old')`, [uuid(n)])
+      await remove('tasks', uuid(n))
+    }
+    const left = await db.as<{ id: string }>(GUEST_A, `select id from tasks where deleted_at is not null order by id`)
+    expect(left.rows).toHaveLength(20)
+    expect(left.rows[0]!.id).toBe(uuid(103))
+  })
+})
+
+describe('moving', () => {
+  it('moves several cards in one step and only the guest’s own', async () => {
+    await db.as(GUEST_A, `insert into tasks (id, title) values ($1, 'Second')`, [uuid(4)])
+    await db.as(GUEST_A, `select move_tasks($1)`, [JSON.stringify([
+      { id: TASK_A, status: 'done', position: 'a1' }, { id: uuid(4), position: 'a2' }, { id: TASK_B, status: 'done', position: 'a3' },
+    ])])
+    const mine = await db.as(GUEST_A, `select status, position from tasks order by position`)
+    expect(mine.rows).toEqual([{ status: 'done', position: 'a1' }, { status: 'todo', position: 'a2' }])
+    expect((await db.as(GUEST_B, `select status, position from tasks`)).rows).toEqual([{ status: 'todo', position: 'a0' }])
+  })
+
+  it('changes nothing when one of the moves is invalid', async () => {
+    const moves = [{ id: TASK_A, status: 'done', position: 'a1' }, { id: uuid(4), status: 'nowhere', position: 'a2' }]
+    await db.as(GUEST_A, `insert into tasks (id, title) values ($1, 'Second')`, [uuid(4)])
+    await expect(db.as(GUEST_A, `select move_tasks($1)`, [JSON.stringify(moves)])).rejects.toThrow(/check constraint/)
+    expect((await db.as(GUEST_A, `select distinct status from tasks`)).rows).toEqual([{ status: 'todo' }])
+    await expect(db.withoutSession(`select move_tasks('[]')`)).rejects.toThrow(/permission denied/)
+  })
+})
+
+describe('limits', () => {
+  it('stops a guest from filling the database, without affecting others', async () => {
+    const fill = `insert into tasks (title) select 'Spam' from generate_series(1, $1)`
+    await db.as(GUEST_A, fill, [999])
+    await expect(db.as(GUEST_A, fill, [1])).rejects.toThrow(/holds up to 1000 tasks/)
+    await db.as(GUEST_B, fill, [1])
+    await expect(db.as(GUEST_A, `insert into labels (name, color) select 'L' || n, 'red' from generate_series(1, 100) n`)).rejects.toThrow(/up to 100 labels/)
+  })
+
+  it('keeps the newest 100 history entries of a task', async () => {
+    for (let n = 1; n <= 105; n++) await db.as(GUEST_A, `update tasks set title = $1 where id = $2`, [`Title ${n}`, TASK_A])
+    const log = await db.as<{ new_value: string }>(GUEST_A, `select new_value from activity where task_id = $1 order by id`, [TASK_A])
+    expect(log.rows).toHaveLength(100)
+    expect(log.rows.at(-1)!.new_value).toBe('Title 105')
   })
 })
 

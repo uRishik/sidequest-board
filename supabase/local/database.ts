@@ -3,9 +3,9 @@ import { join } from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
 
 /**
- * Runs the real migrations on an in-process Postgres. Only the parts Supabase
- * provides (roles, auth.uid(), realtime.send) are stubbed, with the same
- * signatures and behaviour.
+ * Runs the real migrations on an in-process Postgres, for the tests and the
+ * demo. Only the parts Supabase provides (roles, auth.uid(), realtime.send) are
+ * stubbed, with the same signatures and behaviour.
  */
 const SUPABASE_STUB = `
   create role anon nologin;
