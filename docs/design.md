@@ -47,6 +47,10 @@ column is, where integer positions would renumber everything below.
 requests go out one at a time, so three quick moves cannot arrive in the wrong
 order. Each write knows how to undo only itself. If one fails, the others stay.
 
+**No request waits forever.** Each one has eight seconds. Reads and sign-in are
+tried once more, then the app says what went wrong and offers a button. Writes
+carry ids made in the browser, so sending one twice cannot create two tasks.
+
 **Live updates carry no data.** After a change the database sends a "something
 changed" ping on a channel only that guest can join, and other open tabs refetch
 through the normal, protected path. There is no second way to read tasks that
