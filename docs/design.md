@@ -10,7 +10,7 @@ else is flat.
 - **The first screen is the game.** A new guest is holding five real tiles. One
   button deals them onto the board, and those are the tasks they start with.
 - **One color, one meaning.** Yellow means act: the main button and tasks due
-  today. Red means late and nothing else. A bug label is orange for that reason.
+  today. The interface keeps red for late tasks, so the sample's bug label is orange.
 - **Quiet by default.** Normal priority shows no icon on a card, because an icon
   on every card says nothing. High priority is a solid die face, so it reads
   without color too. Each status has its own shape for the same reason.
