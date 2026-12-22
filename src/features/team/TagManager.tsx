@@ -1,0 +1,115 @@
+import { Trash2, X } from 'lucide-react'
+import { Dialog } from 'radix-ui'
+import { IconButton } from '@/components/Button'
+import { EditableText } from '@/components/EditableText'
+import { Menu, MenuClose } from '@/components/Menu'
+import { LabelChip, Token } from '@/components/Token'
+import type { TagTable } from '@/data/api'
+import { useDeleteTag, useUpdateTag } from '@/data/hooks'
+import { COLORS, type Color, type Tag, type Task } from '@/data/types'
+import { NewTagForm, TAG_WORDS, useTags } from '@/features/task/TagPicker'
+
+const WORDS = {
+  members: {
+    title: 'Team',
+    about: 'People you can assign tasks to.',
+    remove: (name: string) => `Remove ${name} from the team`,
+  },
+  labels: {
+    title: 'Labels',
+    about: 'Tags for grouping and filtering tasks.',
+    remove: (name: string) => `Delete the ${name} label`,
+  },
+}
+
+/** Add, rename, recolour and remove teammates or labels. */
+export function TagManager({ table, tasks }: { table: TagTable; tasks: Task[] }) {
+  const tags = useTags(table)
+  const update = useUpdateTag(table)
+  const remove = useDeleteTag(table)
+  const words = WORDS[table]
+  const uses = (id: string) =>
+    tasks.filter((t) => (table === 'members' ? t.assigneeIds : t.labelIds).includes(id)).length
+
+  return (
+    <Dialog.Portal>
+      <Dialog.Overlay className="overlay-in fixed inset-0 z-30 bg-(--scrim)" />
+      <div className="pointer-events-none fixed inset-0 z-40 flex items-end justify-center sm:items-start sm:p-4 sm:pt-[14vh]">
+        <Dialog.Content className="dialog-in pointer-events-auto flex max-h-[80dvh] w-full flex-col rounded-t-2xl bg-card shadow-[0_24px_56px_-12px_var(--lift)] sm:max-w-md sm:rounded-2xl">
+          <header className="flex items-start justify-between pt-4 pr-3 pl-5">
+            <div>
+              <Dialog.Title className="text-lg font-semibold">{words.title}</Dialog.Title>
+              <Dialog.Description className="text-ink-3">{words.about}</Dialog.Description>
+            </div>
+            <Dialog.Close asChild>
+              <IconButton label="Close">
+                <X size={19} />
+              </IconButton>
+            </Dialog.Close>
+          </header>
+
+          <ul className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
+            {tags.length === 0 && <li className="px-2 py-3 text-ink-3">{TAG_WORDS[table].empty}</li>}
+            {tags.map((tag) => (
+              <li key={tag.id} className="flex items-center gap-2 rounded-lg px-2 py-1">
+                <ColorMenu table={table} tag={tag} onPick={(color) => update({ id: tag.id, patch: { color } })} />
+                <EditableText
+                  value={tag.name}
+                  onCommit={(name) => update({ id: tag.id, patch: { name } })}
+                  required
+                  singleLine
+                  maxLength={table === 'members' ? 60 : 30}
+                  aria-label={`Name of ${tag.name}`}
+                  className="min-w-0 flex-1 rounded-md px-2 py-1.5 hover:bg-field focus:bg-field max-sm:text-[16px]"
+                />
+                <span className="text-sm text-ink-3 tabular-nums">
+                  {uses(tag.id)} {uses(tag.id) === 1 ? 'task' : 'tasks'}
+                </span>
+                <IconButton label={words.remove(tag.name)} onClick={() => remove(tag.id)}>
+                  <Trash2 size={16} />
+                </IconButton>
+              </li>
+            ))}
+          </ul>
+
+          <div className="border-t border-line px-5 pt-4 pb-5">
+            <NewTagForm table={table} />
+          </div>
+        </Dialog.Content>
+      </div>
+    </Dialog.Portal>
+  )
+}
+
+function ColorMenu({ table, tag, onPick }: { table: TagTable; tag: Tag; onPick: (color: Color) => void }) {
+  return (
+    <Menu
+      className="w-auto"
+      trigger={
+        <button
+          type="button"
+          aria-label={`Change the color of ${tag.name}`}
+          className="grid min-h-8 min-w-8 place-items-center rounded-full"
+        >
+          {table === 'members' ? <Token member={tag} size="md" /> : <LabelChip label={{ ...tag, name: 'Aa' }} />}
+        </button>
+      }
+    >
+      <div className="grid grid-cols-4 gap-1">
+        {COLORS.map((color) => (
+          <MenuClose key={color} asChild>
+            <button
+              type="button"
+              aria-label={color}
+              aria-pressed={color === tag.color}
+              onClick={() => onPick(color)}
+              className="grid size-9 place-items-center rounded-lg hover:bg-field aria-pressed:bg-field"
+            >
+              <span data-tone={color} className="token size-5 rounded-full" />
+            </button>
+          </MenuClose>
+        ))}
+      </div>
+    </Menu>
+  )
+}

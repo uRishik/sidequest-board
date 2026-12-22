@@ -17,7 +17,7 @@ beforeEach(async () => {
   for (const [guest, task, member, label] of [
     [GUEST_A, TASK_A, MEMBER_A, LABEL_A],
     [GUEST_B, TASK_B, MEMBER_B, LABEL_B],
-  ]) {
+  ] as const) {
     await db.as(guest, `insert into tasks (id, title) values ($1, 'Task')`, [task])
     await db.as(guest, `insert into members (id, name, color) values ($1, 'Maya', 'blue')`, [member])
     await db.as(guest, `insert into labels (id, name, color) values ($1, 'Bug', 'red')`, [label])

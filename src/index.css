@@ -1,0 +1,193 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/rubik';
+
+/* ---------------------------------------------------------------------------
+   Design tokens
+
+   The board is a table, columns are trays set into it, and tasks are tiles
+   with real thickness. Depth always means "you can pick this up or press it",
+   so only tiles, member tokens and the primary button have an edge.
+   Everything else is flat.
+   --------------------------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+  --table: #e2e8f2;
+  --tray: #d3dbe9;
+  --tray-lip: #bcc7da;
+  --card: #ffffff;
+  --card-rim: #dfe5ef;
+  --card-edge: #aab7ce;
+  --field: #f1f4f9;
+  --ink: #1c2340;
+  --ink-2: #4d5778;
+  --ink-3: #5f6988; /* on cards only */
+  --line: #c3cddd;
+  --lift: rgb(28 35 64 / 0.32);
+  --scrim: rgb(28 35 64 / 0.36);
+  --focus: #2f62f0;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --table: #171c33;
+  --tray: #1f2542;
+  --tray-lip: #11152a;
+  --card: #2c3459;
+  --card-rim: #3a4470;
+  --card-edge: #10142a;
+  --field: #232a4b;
+  --ink: #eef1fb;
+  --ink-2: #b3bcdc;
+  --ink-3: #98a3ca;
+  --line: #3a4470;
+  --lift: rgb(4 6 18 / 0.6);
+  --scrim: rgb(8 10 24 / 0.6);
+  --focus: #8fb0ff;
+}
+
+@theme inline {
+  --font-sans: 'Rubik Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-*: initial;
+  --color-table: var(--table);
+  --color-tray: var(--tray);
+  --color-card: var(--card);
+  --color-field: var(--field);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-focus: var(--focus);
+  --color-tone: var(--tone);
+  --color-tone-soft: var(--tone-soft);
+  --color-tone-text: var(--tone-text);
+
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 18px;
+  --text-base: 14px;
+  --text-base--line-height: 20px;
+  --text-md: 15px;
+  --text-md--line-height: 20px;
+  --text-lg: 17px;
+  --text-lg--line-height: 24px;
+  --text-xl: 22px;
+  --text-xl--line-height: 28px;
+}
+
+/* One set of player colours for labels, teammates, statuses and due dates.
+   tone: solid piece; tone-soft + tone-text: readable chip in either theme. */
+[data-tone='red']    { --tone: #d12f4f; --tone-soft: #fbe3e7; --tone-text: #b3203f; }
+[data-tone='orange'] { --tone: #be5600; --tone-soft: #ffe8d3; --tone-text: #9a4300; }
+[data-tone='yellow'] { --tone: #ffc933; --tone-soft: #fff0c2; --tone-text: #7a5600; }
+[data-tone='green']  { --tone: #11845a; --tone-soft: #d6f3e4; --tone-text: #0c6b46; }
+[data-tone='teal']   { --tone: #0b7c88; --tone-soft: #d3f1f3; --tone-text: #0a6670; }
+[data-tone='blue']   { --tone: #2f62f0; --tone-soft: #e0e8ff; --tone-text: #1f4bc6; }
+[data-tone='plum']   { --tone: #9340c8; --tone-soft: #f2e3fb; --tone-text: #7a2bab; }
+[data-tone='pink']   { --tone: #c72a88; --tone-soft: #fce3f1; --tone-text: #a81f74; }
+[data-tone='slate']  { --tone: #66718f; --tone-soft: var(--field); --tone-text: var(--ink-2); }
+
+[data-theme='dark'] {
+  & [data-tone='red']    { --tone-soft: #5a2440; --tone-text: #ffb3c0; }
+  & [data-tone='orange'] { --tone-soft: #573222; --tone-text: #ffc48f; }
+  & [data-tone='yellow'] { --tone-soft: #4f4223; --tone-text: #ffd76a; }
+  & [data-tone='green']  { --tone-soft: #1c4a45; --tone-text: #86e3b8; }
+  & [data-tone='teal']   { --tone-soft: #1a4757; --tone-text: #80dce4; }
+  & [data-tone='blue']   { --tone-soft: #29407f; --tone-text: #afc4ff; }
+  & [data-tone='plum']   { --tone-soft: #4a2f70; --tone-text: #dfb3f8; }
+  & [data-tone='pink']   { --tone-soft: #572a58; --tone-text: #ffb0da; }
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    background: var(--table);
+    color: var(--ink);
+    font-size: var(--text-base);
+    line-height: 20px;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  button:not(:disabled), label[for], select { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  ::placeholder { color: var(--ink-3); opacity: 1; }
+  ::selection { background: #ffc933; color: #1c2340; }
+  textarea { resize: none; }
+  * { scrollbar-width: thin; scrollbar-color: var(--tray-lip) transparent; }
+}
+
+@layer components {
+  .tray {
+    background: var(--tray);
+    border-radius: 16px;
+    box-shadow: inset 0 2px 0 var(--tray-lip);
+  }
+
+  /* Task tile: rises on hover, sinks when pressed. */
+  .tile {
+    background: var(--card);
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px var(--card-rim), 0 3px 0 var(--card-edge);
+    transition: transform 110ms ease-out, box-shadow 110ms ease-out;
+  }
+  .tile-press:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 1px var(--card-rim), 0 4px 0 var(--card-edge); }
+  .tile-press:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px var(--card-rim), 0 1px 0 var(--card-edge); }
+
+  .tile-held {
+    box-shadow: inset 0 0 0 1px var(--card-rim), 0 5px 0 var(--card-edge), 0 26px 30px -8px var(--lift);
+    transform: translateY(-5px) rotate(var(--tilt, 0deg));
+    transition: none;
+    cursor: grabbing;
+  }
+  .tile-landed { animation: land 280ms ease-out; }
+
+  /* The gap a held tile came from, and the place it will drop into. */
+  .slot { border-radius: 10px; box-shadow: inset 0 2px 0 var(--tray-lip), inset 0 0 0 1px var(--tray-lip); }
+
+  .btn-primary {
+    background: #ffc933;
+    color: #1c2340;
+    box-shadow: 0 3px 0 #c48a00;
+    transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 90ms;
+    &:hover:not(:disabled) { background: #ffd257; }
+    &:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #c48a00; }
+  }
+
+  .token {
+    background: var(--tone);
+    color: #ffffff;
+    box-shadow: 0 2px 0 color-mix(in oklab, var(--tone), black 32%);
+    &[data-tone='yellow'] { color: #1c2340; }
+  }
+
+  .overlay-in[data-state='open'] { animation: fade-in 160ms ease-out; }
+  .overlay-in[data-state='closed'] { animation: fade-in 120ms ease-in reverse forwards; }
+  .panel-in[data-state='open'] { animation: panel-in 240ms cubic-bezier(0.2, 0.9, 0.3, 1); }
+  .panel-in[data-state='closed'] { animation: panel-in 150ms ease-in reverse forwards; }
+  .dialog-in[data-state='open'] { animation: dialog-in 200ms cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+  .dialog-in[data-state='closed'] { animation: dialog-in 120ms ease-in reverse forwards; }
+  .pop-in[data-state='open'], .pop-in[data-state='delayed-open'] {
+    transform-origin: var(--radix-popover-content-transform-origin);
+    animation: pop-in 120ms ease-out;
+  }
+  .stamp { animation: stamp 340ms cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+  .ghost { animation: ghost 1.4s ease-in-out infinite alternate; }
+}
+
+@keyframes land {
+  0% { transform: translateY(3px) scale(0.985); box-shadow: inset 0 0 0 1px var(--card-rim), 0 0 0 var(--card-edge); }
+  60% { transform: translateY(-1px); box-shadow: inset 0 0 0 1px var(--card-rim), 0 4px 0 var(--card-edge); }
+}
+@keyframes stamp { 0% { transform: scale(2.2) rotate(-18deg); opacity: 0; } 60% { opacity: 1; } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.96); } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+@keyframes panel-in { from { opacity: 0.4; transform: translateX(48px); } }
+@keyframes ghost { from { opacity: 0.45; } to { opacity: 0.8; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .tile-held { transform: none; }
+}
