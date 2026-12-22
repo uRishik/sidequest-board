@@ -229,13 +229,18 @@ export function useLiveBoard(userId: string) {
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined
+    let missed = false
     const channel = supabase
       .channel(`board:${userId}`, { config: { private: true } })
       .on('broadcast', { event: 'changed' }, () => {
         clearTimeout(timer)
         timer = setTimeout(refresh, 250)
       })
-      .subscribe()
+      .subscribe((status) => {
+        // The client reconnects by itself, but pings sent meanwhile are gone.
+        if (status === 'SUBSCRIBED' && missed) refresh()
+        missed = status !== 'SUBSCRIBED'
+      })
     return () => {
       clearTimeout(timer)
       void supabase.removeChannel(channel)

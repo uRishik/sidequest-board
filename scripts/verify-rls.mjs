@@ -36,16 +36,25 @@ async function newGuest() {
   return { client, id: data.user.id }
 }
 
-/** Resolves to how joining a private channel ended. */
+/**
+ * Tries to join a private channel. Only an explicit "unauthorized" counts as a
+ * refusal: a dropped connection is not proof of security. The client retries by
+ * itself, which a project that has been idle needs while it wakes up.
+ */
 const join = (client, topic, onPing = () => {}) =>
   new Promise((resolve) => {
-    const timer = setTimeout(() => resolve('TIMED_OUT'), 10_000)
+    const result = { joined: false, refused: false, reason: 'no answer' }
+    const timer = setTimeout(() => resolve(result), 20_000)
     client
       .channel(topic, { config: { private: true } })
       .on('broadcast', { event: 'changed' }, onPing)
-      .subscribe((status) => {
+      .subscribe((status, error) => {
+        result.joined = status === 'SUBSCRIBED'
+        result.reason = error?.message ?? status
+        result.refused = /unauthorized/i.test(result.reason)
+        if (!result.joined && !result.refused) return
         clearTimeout(timer)
-        resolve(status)
+        resolve(result)
       })
   })
 
@@ -59,7 +68,8 @@ const label = randomUUID()
 
 try {
   let pings = 0
-  check('A guest can listen to their own board', (await join(alice.client, `board:${alice.id}`, () => (pings += 1))) === 'SUBSCRIBED')
+  const listening = await join(alice.client, `board:${alice.id}`, () => (pings += 1))
+  check('A guest can listen to their own board', listening.joined, listening)
 
   const setup = [
     await alice.client.from('members').insert({ id: member, name: 'Alice’s teammate', color: 'blue' }),
@@ -102,7 +112,7 @@ try {
   check('The activity log cannot be written by hand', history.error?.code === NOT_ALLOWED, history)
 
   const spying = await join(mallory.client, `board:${alice.id}`)
-  check('Another guest cannot listen to the board', spying !== 'SUBSCRIBED', spying)
+  check('Another guest cannot listen to the board', spying.refused, spying)
 
   const intact = await alice.client.from('tasks').select('title, status').eq('id', task).single()
   check('The task is unchanged after all of this', intact.data?.title === 'Alice’s secret' && intact.data.status === 'in_progress', intact)
