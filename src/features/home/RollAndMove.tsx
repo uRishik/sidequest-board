@@ -49,13 +49,15 @@ export function RollAndMove() {
     setDie({ value, rolls: die.rolls + 1 })
     setSaid('')
     await walk(from, to, 850)
-    setSaid(to === FINISH ? 'Finished! Your own board is next.' : NUMBERS[value]!)
+    setSaid(to === FINISH ? 'You made it!' : NUMBERS[value]!)
     if (to === FINISH) confetti(pawn.current)
     setMoving(false)
   }
 
   return (
-    <div className="bright lg:relative">
+    <div className="roll-and-move bright lg:relative">
+      {/* Above the track on small screens, under the die where there is room beside it. */}
+      <output className="block h-6 text-center text-base text-ink-2 lg:absolute lg:top-[calc(45%+var(--size)+62px)] lg:left-[-5%] lg:w-[calc(var(--size)+20px)] lg:whitespace-nowrap">{said}</output>
       <svg viewBox="0 0 800 520" aria-hidden className="block w-full overflow-visible">
         {SPACES.map((space, n) => {
           const tone = TONES[n % TONES.length] ?? undefined
@@ -74,12 +76,11 @@ export function RollAndMove() {
         ))}
         <g ref={pawn} style={{ transform: place(SPACES[at]!) }}><Pawn tone="blue" className="pawn-in" /></g>
       </svg>
-      <div className="absolute top-7 right-3 z-20 flex flex-col items-center gap-1 md:right-14 lg:top-[45%] lg:left-[-5%] lg:right-auto">
+      <div className="absolute top-7 right-3 z-20 md:right-14 lg:top-[45%] lg:left-[-5%] lg:right-auto">
         <button type="button" onClick={() => void roll()} aria-disabled={moving} className="die-button flex flex-col items-center rounded-2xl text-base font-semibold">
           <Die {...die} />
           Roll the die
         </button>
-        <output className="min-h-5 max-w-36 text-center text-base text-ink-2">{said}</output>
       </div>
     </div>
   )

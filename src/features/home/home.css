@@ -36,7 +36,9 @@ html:has(.home) body { overflow: visible; }
 /* --- The die --------------------------------------------------------------- */
 
 .die-button { padding: 10px; gap: 22px; color: var(--ink); touch-action: manipulation; }
-.die { --size: 62px; display: block; width: var(--size); height: var(--size); perspective: 520px; transition: transform 160ms ease-out; }
+.roll-and-move { --size: 62px; }
+@media (min-width: 768px) and (max-width: 1023px), (min-width: 1280px) { .roll-and-move { --size: 84px; } }
+.die { display: block; width: var(--size); height: var(--size); perspective: 520px; transition: transform 160ms ease-out; }
 .die-button:hover .die { transform: translateY(-4px) rotate(-4deg); }
 .die-button:active .die { transform: scale(0.94); }
 .die-cube {
@@ -53,7 +55,6 @@ html:has(.home) body { overflow: visible; }
   &[data-face='2'] { transform: rotateX(90deg) translateZ(calc(var(--size) / 2)); }
   &[data-face='5'] { transform: rotateX(-90deg) translateZ(calc(var(--size) / 2)); }
 }
-@media (min-width: 768px) { .die { --size: 84px; } }
 
 /* --- The hand, held at the bottom edge of the screen ----------------------- */
 

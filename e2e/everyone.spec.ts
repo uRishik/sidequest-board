@@ -71,7 +71,10 @@ test.describe('on a phone', () => {
   test('the die on the home page can be tapped', async ({ board, page }) => {
     await page.goto('/')
     await board.button('Roll the die').tap()
-    await expect(page.locator('main output').first()).toHaveText(/spaces?\.$/)
+    const result = page.locator('main output').first()
+    await expect(result).toHaveText(/spaces?\.$/)
+    const button = (await board.button('Start with an empty one').boundingBox())!
+    expect((await result.boundingBox())!.y, 'clear of the text above').toBeGreaterThanOrEqual(button.y + button.height)
   })
 
   test('search opens from the header', async ({ board, page }) => {
