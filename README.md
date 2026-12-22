@@ -6,21 +6,39 @@ board, with nothing to sign up for.
 
 ![Dragging a task between columns](docs/drag.png)
 
+## Try it on your computer
+
+You need Node 22.18 or newer. No account, no Docker, no settings.
+
+```bash
+npm install
+```
+
+```bash
+npm run demo
+```
+
+Open <http://localhost:5174>. Behind it is a real Postgres in memory with this
+project's own schema and security rules, so it starts empty every time.
+
 ## What it does
 
 - **Four columns** (To Do, In Progress, In Review, Done) with drag and drop by
   mouse, touch or keyboard. Order inside a column is saved too.
 - **Guest boards.** The first visit creates an anonymous Supabase user. Row
   level security keeps every guest to their own rows.
-- **Task details**: description, priority, due date, assignees, labels, comments
-  and a history of every change.
-- **Team and labels** you can add, rename, recolour and remove.
+- **Fast entry.** Type a title, press Enter, type the next one.
+- **Task details**: description, priority, due date, assignees, labels, links,
+  comments and a history of every change.
+- **Undo** for deleted tasks and comments, with everything that belonged to them.
+- **Team and labels** you can add, rename, recolor and remove.
 - **Search and filters** by title, priority, assignee, label and due date. They
   live in the address bar, so a filtered view survives a reload.
-- **A progress track** with one space per task, plus total, done and overdue
+- **A progress track** with one space per task, plus done, total and overdue
   counts.
 - **Works when the network does not.** Changes show at once, undo themselves if
-  the server refuses them, and wait their turn if you go offline.
+  the server refuses them, and wait their turn if you go offline. Closing the tab
+  warns you if something is still unsaved.
 - Light and dark themes, and a phone layout with one column per swipe.
 
 ![The same board in the dark theme](docs/board-dark.png)
@@ -32,27 +50,22 @@ board, with nothing to sign up for.
 | Arrow keys | Go from card to card |
 | `Shift` + arrow keys | Move the card |
 | `Enter` | Open the card |
+| `?` | Show all shortcuts |
 
-## Run it locally
+## Connect your own Supabase project
 
-You need Node 22 or newer and a free [Supabase](https://supabase.com) project.
+The free plan is enough.
 
-1. Install the packages.
+1. In [Supabase](https://supabase.com), open **Authentication → Sign In /
+   Providers** and turn on **Allow anonymous sign-ins**.
 
-   ```bash
-   npm install
-   ```
-
-2. In Supabase, open **Authentication → Sign In / Providers** and turn on
-   **Allow anonymous sign-ins**.
-
-3. Open the **SQL Editor** and run the files in
+2. Open the **SQL Editor** and run the files in
    [`supabase/migrations`](supabase/migrations) one by one, in name order.
 
-4. Copy `.env.example` to `.env.local` and fill in the project URL and the
+3. Copy `.env.example` to `.env.local` and fill in the project URL and the
    publishable key from **Project Settings → API Keys**.
 
-5. Start the app at <http://localhost:5173>.
+4. Start the app at <http://localhost:5173>.
 
    ```bash
    npm run dev
@@ -65,39 +78,34 @@ To host your own copy on Vercel, set the same two values there and put your
 project's address in the `Content-Security-Policy` line of
 [`vercel.json`](vercel.json). It only lets the page talk to that one project.
 
-## Checks
+## Tests
 
-```bash
-npm run check
-```
+| Command | Checks |
+| --- | --- |
+| `npm run check` | Types, lint, unit tests, and database tests that attack the schema as a second guest |
+| `npm run test:e2e` | The app in Chrome: dragging, keyboard, undo, two tabs, lost connections, phone layout, accessibility |
+| `npm run verify:rls` | Your live project, attacked with nothing but the public key |
 
-Runs the type checker, the linter and all tests. The database tests start a real
-Postgres in memory ([PGlite](https://pglite.dev)), apply the same migrations and
-attack them as a second guest, so they need no Docker and no Supabase project.
-
-```bash
-npm run verify:rls
-```
-
-Does the same against your live project. It signs in two guests with the public
-key and fails if either can reach the other's data.
-
-GitHub runs the first set on every push and the live check once a day.
+The first two run on every push and need no Supabase project. The database is
+[PGlite](https://pglite.dev), a real Postgres, with the same migrations. The live
+check runs once a day.
 
 ## How it is put together
 
 | Folder | Holds |
 | --- | --- |
-| `supabase/migrations` | Schema, security, activity log, task creation, live updates |
+| `supabase/migrations` | Schema, security, activity log, live updates, undo and limits |
 | `supabase/tests` | Database tests |
+| `supabase/local` | The in-memory stand-in for Supabase behind the demo and the tests |
 | `src/data` | Everything that talks to Supabase, and the optimistic updates |
 | `src/features` | Board, task panel, filters, team and progress track |
 | `src/components` | Buttons, menus, tokens and other shared pieces |
 | `src/lib` | Ordering, dates, errors and other plain functions |
+| `e2e` | Browser tests |
 
 React 19, TypeScript, Vite, Tailwind CSS, TanStack Query, dnd-kit, Radix and
 Supabase. There is no server of its own: the browser talks to Supabase, and the
 database enforces the rules.
 
 [docs/design.md](docs/design.md) explains the decisions and what I would change
-next.
+next. Built with [Claude Code](https://claude.com/claude-code) as a coding agent.

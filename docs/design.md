@@ -7,15 +7,23 @@ real thickness. One rule holds it together: **depth means you can pick it up or
 press it**. Tiles, teammate tokens and the main button have an edge. Everything
 else is flat.
 
-- One typeface, Rubik, whose soft corners match the tiles. Weight and size do
+- **The first screen is the game.** A new guest is holding five real tiles. One
+  button deals them onto the board, and those are the tasks they start with.
+- **One color, one meaning.** Yellow means act: the main button and tasks due
+  today. Red means late and nothing else. A bug label is orange for that reason.
+- **Quiet by default.** Normal priority shows no icon on a card, because an icon
+  on every card says nothing. High priority is a solid die face, so it reads
+  without color too. Each status has its own shape for the same reason.
+- **Trays are as tall as their content.** Four full-height gray slabs made an
+  empty board look heavier than a full one.
+- **One typeface**, Rubik, whose soft corners match the tiles. Weight and size do
   the work, not extra fonts.
-- One set of eight player colours for labels, teammates, statuses and dates.
-  Every pair of text and background passes WCAG AA in both themes.
-- Yellow means "act": the main button and tasks due today.
-- Priority is a die face and each status has its own shape, so nothing relies on
-  colour alone.
-- Motion answers the hand. A held tile swings with the direction of travel and
-  settles when it lands. People who ask their system for less motion get none.
+- **Motion answers the hand.** A held tile swings with the direction of travel,
+  the tray below it lights up, and the tile settles when it lands. People who ask
+  their system for less motion get none.
+
+Every pair of text and background passes WCAG AA in both themes, and the browser
+tests check that on every push.
 
 ## The database is the backend
 
@@ -40,12 +48,21 @@ than one assignee. The table also gives the activity log a row to react to, and
 deleting a teammate clears their assignments without touching the tasks.
 
 **Order is a fractional index.** Each task stores a short text key, and moving a
-card writes a new key between its neighbours. One row changes however long the
-column is, where integer positions would renumber everything below.
+card writes a new key between its neighbors. One row changes however long the
+column is, where integer positions would renumber everything below. When keys do
+have to be rewritten, one database call changes them all or none.
 
 **Every write is optimistic and reversible.** The screen changes first, then
 requests go out one at a time, so three quick moves cannot arrive in the wrong
 order. Each write knows how to undo only itself. If one fails, the others stay.
+
+**One change, one save, one read.** Every table a change touches announces itself,
+and the tab that made the change hears it too. Those signals are collected for a
+quarter of a second and answered with a single refetch.
+
+**Delete hides, then forgets.** Deleting sets `deleted_at`, so undo brings back a
+task with its comments, people and history. The database keeps the 20 newest
+deletions and erases older ones, so hidden rows cannot pile up.
 
 **No request waits forever.** Each one has eight seconds. Reads and sign-in are
 tried once more, then the app says what went wrong and offers a button. Writes
@@ -60,6 +77,11 @@ would need its own security.
 refreshed, for example offline, the app shows an error with a retry. Quietly
 signing in a new guest would swap their board for an empty one.
 
+**The tests run against a real database.** `supabase/local` answers the requests
+this app makes with a real Postgres and the project's own migrations. The browser
+tests therefore cover the security rules too, and nobody needs an account to run
+them.
+
 ## Trade-offs
 
 - A guest board belongs to one browser. Clearing site data loses it. Linking an
@@ -69,12 +91,16 @@ signing in a new guest would swap their board for an empty one.
 - When two tabs edit the same field, the last write wins.
 - The whole board loads at once. That is right for hundreds of tasks. Thousands
   would need paging in the Done column and lists that only draw visible cards.
-- Offline changes wait in memory, so they last as long as the tab.
+- Offline changes wait in memory. The app warns before the tab closes, but a
+  crash loses them.
+- Each guest has a ceiling (1,000 tasks, 5,000 comments), and Supabase limits new
+  guests to 30 an hour per network. That slows down someone who wants to fill the
+  free database. Stopping them would take a CAPTCHA at sign-in.
 
 ## Next
 
 1. Keep a board by linking an email address.
 2. Shared boards: a `boards` table, a membership table, and policies that check
    membership in place of ownership.
-3. Undo for deleted tasks, using a `deleted_at` column.
+3. A CAPTCHA before a guest is created.
 4. Cleaning up guests who have not returned for 90 days.
