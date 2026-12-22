@@ -52,7 +52,7 @@ export function Column({ status, tasks, total, members, labels, landedId, draggi
       </header>
 
       <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
-        <ul className="flex min-h-24 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto px-2.5 pt-1 pb-4">
+        <ul className="relative flex min-h-24 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto px-2.5 pt-1 pb-4">
           {tasks.map((task) => (
             <SortableCard key={task.id} task={task} landed={task.id === landedId} onOpen={onOpen} onKey={onCardKey}>
               <TaskCard task={task} members={members} labels={labels} />

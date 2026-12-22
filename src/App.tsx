@@ -9,7 +9,7 @@ import { Token } from '@/components/Token'
 import type { TagTable } from '@/data/api'
 import { useLabels, useLiveBoard, useMembers, useTasks } from '@/data/hooks'
 import { ensureGuest } from '@/data/session'
-import type { Status, Task } from '@/data/types'
+import type { NewTask, Status, Task } from '@/data/types'
 import { Board } from '@/features/board/Board'
 import { BoardSkeleton, Trouble, Welcome } from '@/features/board/screens'
 import { FilterBar, isTyping } from '@/features/filters/FilterBar'
@@ -87,17 +87,23 @@ function Workspace({ userId }: { userId: string }) {
 
   useEffect(() => {
     const newTask = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() !== 'n' || isTyping(event)) return
+      if (!ready || event.key.toLowerCase() !== 'n' || isTyping(event)) return
       event.preventDefault()
       setPopup({ kind: 'new', status: 'todo' })
     }
     window.addEventListener('keydown', newTask)
     return () => window.removeEventListener('keydown', newTask)
-  }, [])
+  }, [ready])
 
   const addTask = useCallback((status: Status) => setPopup({ kind: 'new', status }), [])
   const toggleAssignee = (id: string) =>
     setFilters({ assignees: filters.assignees.includes(id) ? filters.assignees.filter((a) => a !== id) : [...filters.assignees, id] })
+
+  /** A new task that the current filters hide would look like it was lost. */
+  const explainIfHidden = (task: NewTask) => {
+    if (matches(task, filters, today)) return
+    toast('Task created, but your filters hide it', { action: { label: 'Clear filters', onClick: clearFilters } })
+  }
 
   return (
     <div className="flex h-dvh flex-col">
@@ -131,11 +137,11 @@ function Workspace({ userId }: { userId: string }) {
               </li>
             ))}
           </ul>
-          <IconButton label="Manage team" onClick={() => setPopup({ kind: 'manage', table: 'members' })}><UserRoundPlus size={18} /></IconButton>
+          <IconButton label="Manage team" disabled={!ready} onClick={() => setPopup({ kind: 'manage', table: 'members' })}><UserRoundPlus size={18} /></IconButton>
           <IconButton label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'} onClick={toggleTheme}>
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           </IconButton>
-          <Button variant="primary" className="ml-1.5" onClick={() => addTask('todo')} aria-keyshortcuts="n">
+          <Button variant="primary" className="ml-1.5" disabled={!ready} onClick={() => addTask('todo')} aria-keyshortcuts="n">
             <Plus size={17} strokeWidth={2.5} aria-hidden /> New task
           </Button>
         </div>
@@ -161,7 +167,7 @@ function Workspace({ userId }: { userId: string }) {
         {open && <TaskPanel key={open.id} task={open} tasks={tasks} onClose={closeTask} />}
       </Dialog.Root>
       <Dialog.Root open={popup !== null} onOpenChange={(next) => !next && setPopup(null)}>
-        {popup?.kind === 'new' && <NewTaskDialog status={popup.status} tasks={tasks} onClose={() => setPopup(null)} />}
+        {popup?.kind === 'new' && <NewTaskDialog status={popup.status} tasks={tasks} onCreated={explainIfHidden} onClose={() => setPopup(null)} />}
         {popup?.kind === 'manage' && <TagManager table={popup.table} tasks={tasks} />}
       </Dialog.Root>
     </div>

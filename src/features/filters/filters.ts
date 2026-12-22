@@ -20,8 +20,10 @@ export const NO_FILTERS: Filters = { query: '', priorities: [], assignees: [], l
 export const isFiltering = (f: Filters) =>
   f.query.trim() !== '' || f.priorities.length + f.assignees.length + f.labels.length > 0 || f.due !== null
 
+type Filterable = Pick<Task, 'title' | 'status' | 'priority' | 'due_date' | 'assigneeIds' | 'labelIds'>
+
 /** Choices within one filter widen the result (OR); separate filters narrow it (AND). */
-export function matches(task: Task, filters: Filters, today: Date): boolean {
+export function matches(task: Filterable, filters: Filters, today: Date): boolean {
   const words = filters.query.toLowerCase().split(/\s+/).filter(Boolean)
   const title = task.title.toLowerCase()
   if (!words.every((word) => title.includes(word))) return false

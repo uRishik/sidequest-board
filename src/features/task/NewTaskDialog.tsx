@@ -13,10 +13,11 @@ const toggled = (ids: string[], id: string, on: boolean) =>
 interface NewTaskDialogProps {
   status: Status
   tasks: Task[]
+  onCreated: (task: NewTask) => void
   onClose: () => void
 }
 
-export function NewTaskDialog({ status, tasks, onClose }: NewTaskDialogProps) {
+export function NewTaskDialog({ status, tasks, onCreated, onClose }: NewTaskDialogProps) {
   const create = useCreateTask()
   const titleInput = useRef<HTMLInputElement>(null)
   const [missingTitle, setMissingTitle] = useState(false)
@@ -40,7 +41,9 @@ export function NewTaskDialog({ status, tasks, onClose }: NewTaskDialogProps) {
       return
     }
     const position = topPosition(groupByStatus(tasks)[draft.status])
-    create({ ...draft, title, id: crypto.randomUUID(), position })
+    const task = { ...draft, title, id: crypto.randomUUID(), position }
+    create(task)
+    onCreated(task)
     onClose()
   }
 

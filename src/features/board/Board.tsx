@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import {
   closestCenter, defaultDropAnimationSideEffects, DndContext, DragOverlay, MouseSensor, pointerWithin, rectIntersection,
   TouchSensor, useSensor, useSensors, type CollisionDetection, type DragEndEvent, type DragOverEvent, type DropAnimation,
@@ -56,6 +56,13 @@ export function Board({ tasks, isVisible, members, labels, onAdd, onOpen }: Boar
   /** The layout just dropped, shown until the saved tasks catch up with it. */
   const [dropped, setDropped] = useState<{ layout: Layout; before: Task[] } | null>(null)
   const [announcement, setAnnouncement] = useState('')
+  /** A card moved by keyboard is redrawn in its new column and loses focus. */
+  const refocus = useRef<string | null>(null)
+  useEffect(() => {
+    const moved = tasks.find((t) => t.id === refocus.current)
+    if (moved) focusCard(moved.id)
+    refocus.current = null
+  }, [tasks])
 
   const byId = useMemo(() => new Map(tasks.map((t) => [t.id, t])), [tasks])
   const columns = useMemo(() => groupByStatus(tasks), [tasks])
@@ -142,9 +149,9 @@ export function Board({ tasks, isVisible, members, labels, onAdd, onOpen }: Boar
     const rest = saved[to].filter((id) => id !== task.id)
     const place = Math.min(index + down, rest.length)
     if (place < 0 || (down && place === index)) return
+    refocus.current = task.id
     commit(task.id, to, rest.toSpliced(place, 0, task.id))
     setAnnouncement(`${task.title} moved to ${STATUS_NAMES[to]}, position ${place + 1} of ${rest.length + 1}`)
-    requestAnimationFrame(() => focusCard(task.id))
   }
 
   return (
@@ -166,7 +173,7 @@ export function Board({ tasks, isVisible, members, labels, onAdd, onOpen }: Boar
       <ColumnTabs scroller={scroller} counts={layout} />
       <div
         ref={scroller}
-        className={`flex min-h-0 flex-1 gap-3 overflow-x-auto px-4 pb-4 max-md:px-[8vw] md:grid md:grid-cols-[repeat(4,minmax(264px,1fr))] md:gap-4 md:px-6 md:pb-6 ${activeId ? '' : 'max-md:snap-x max-md:snap-mandatory'}`}
+        className={`relative flex min-h-0 flex-1 gap-3 overflow-x-auto px-4 pb-4 max-md:px-[8vw] md:grid md:grid-cols-[repeat(4,minmax(264px,1fr))] md:gap-4 md:px-6 md:pb-6 ${activeId ? '' : 'max-md:snap-x max-md:snap-mandatory'}`}
       >
         {STATUSES.map((status) => (
           <Column

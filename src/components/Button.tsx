@@ -42,7 +42,7 @@ export function IconButton({ label, className, children, ...props }: IconButtonP
         type="button"
         aria-label={label}
         className={clsx(
-          'grid size-8 shrink-0 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-ink/8 hover:text-ink',
+          'grid size-8 shrink-0 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-ink/8 hover:text-ink disabled:pointer-events-none disabled:opacity-55',
           className,
         )}
         {...props}

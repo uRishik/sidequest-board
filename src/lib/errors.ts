@@ -31,5 +31,5 @@ export function explain(error: unknown): string {
   if (code === '23505') return 'That name is already taken. Pick a different one.'
   if (code === '23503') return 'It was removed in another tab. The board has been refreshed.'
   if (code === '23514') return 'That value is too long or empty. Change it and try again.'
-  return 'The server did not accept the change. Try again in a moment.'
+  return 'Something went wrong on the server. Try again in a moment.'
 }
