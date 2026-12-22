@@ -19,8 +19,8 @@ const EMPTY_TEXT: Record<Status, string> = {
 interface ColumnProps {
   status: Status
   tasks: Task[]
-  /** Number of tasks before filtering. */
-  total: number
+  /** Number of tasks the filters leave out. */
+  hidden: number
   members: Tag[]
   labels: Tag[]
   landedId: string | null
@@ -30,10 +30,9 @@ interface ColumnProps {
   onCardKey: (event: KeyboardEvent, task: Task) => void
 }
 
-export function Column({ status, tasks, total, members, labels, landedId, dragging, onAdd, onOpen, onCardKey }: ColumnProps) {
+export function Column({ status, tasks, hidden, members, labels, landedId, dragging, onAdd, onOpen, onCardKey }: ColumnProps) {
   const { setNodeRef } = useDroppable({ id: status })
   const name = STATUS_NAMES[status]
-  const hidden = total - tasks.length
 
   return (
     <section
@@ -45,7 +44,7 @@ export function Column({ status, tasks, total, members, labels, landedId, draggi
       <header className="flex items-center gap-2 py-2.5 pr-2 pl-4">
         <StatusGlyph key={status === 'done' ? landedId : undefined} status={status} size={17} className={status === 'done' && landedId && tasks.some((t) => t.id === landedId) ? 'stamp' : undefined} />
         <h2 className="text-md font-semibold">{name}</h2>
-        <span className="text-base text-ink-2 tabular-nums">{hidden > 0 ? `${tasks.length} of ${total}` : total}</span>
+        <span className="text-base text-ink-2 tabular-nums">{hidden > 0 ? `${tasks.length} of ${tasks.length + hidden}` : tasks.length}</span>
         <IconButton label={`Add a task to ${name}`} className="ml-auto" onClick={() => onAdd(status)}>
           <Plus size={18} strokeWidth={2.25} />
         </IconButton>

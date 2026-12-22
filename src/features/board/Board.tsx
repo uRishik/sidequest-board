@@ -180,7 +180,7 @@ export function Board({ tasks, isVisible, members, labels, onAdd, onOpen }: Boar
             key={status}
             status={status}
             tasks={layout[status].flatMap((id) => byId.get(id) ?? [])}
-            total={columns[status].length}
+            hidden={columns[status].length - saved[status].length}
             members={members}
             labels={labels}
             landedId={landedId}

@@ -1,6 +1,7 @@
+import { useState } from 'react'
 import { Trash2, X } from 'lucide-react'
 import { Dialog } from 'radix-ui'
-import { IconButton } from '@/components/Button'
+import { Button, IconButton } from '@/components/Button'
 import { EditableText } from '@/components/EditableText'
 import { Menu, MenuClose } from '@/components/Menu'
 import { LabelChip, Token } from '@/components/Token'
@@ -22,11 +23,17 @@ const WORDS = {
   },
 }
 
+/** The bin button disappears when it asks, so focus moves to the safe answer. */
+const focusOnMount = (button: HTMLButtonElement | null) => button?.focus()
+
+const countTasks = (count: number) => (count === 1 ? '1 task' : `${count} tasks`)
+
 /** Add, rename, recolour and remove teammates or labels. */
 export function TagManager({ table, tasks }: { table: TagTable; tasks: Task[] }) {
   const tags = useTags(table)
   const update = useUpdateTag(table)
   const remove = useDeleteTag(table)
+  const [confirming, setConfirming] = useState<string | null>(null)
   const words = WORDS[table]
   const uses = (id: string) =>
     tasks.filter((t) => (table === 'members' ? t.assigneeIds : t.labelIds).includes(id)).length
@@ -50,7 +57,17 @@ export function TagManager({ table, tasks }: { table: TagTable; tasks: Task[] })
 
           <ul className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
             {tags.length === 0 && <li className="px-2 py-3 text-ink-3">{TAG_WORDS[table].empty}</li>}
-            {tags.map((tag) => (
+            {tags.map((tag) => confirming === tag.id ? (
+              <li key={tag.id} className="flex items-center gap-2 rounded-lg bg-field py-1 pr-1 pl-3">
+                <p className="min-w-0 flex-1 wrap-anywhere">
+                  {table === 'members' ? 'Remove' : 'Delete'} {tag.name} from {countTasks(uses(tag.id))}?
+                </p>
+                <Button ref={focusOnMount} variant="ghost" className="h-8 px-2.5" onClick={() => setConfirming(null)}>Keep</Button>
+                <Button variant="danger" className="h-8 px-2.5" onClick={() => remove(tag.id)}>
+                  {table === 'members' ? 'Remove' : 'Delete'}
+                </Button>
+              </li>
+            ) : (
               <li key={tag.id} className="flex items-center gap-2 rounded-lg px-2 py-1">
                 <ColorMenu table={table} tag={tag} onPick={(color) => update({ id: tag.id, patch: { color } })} />
                 <EditableText
@@ -62,10 +79,12 @@ export function TagManager({ table, tasks }: { table: TagTable; tasks: Task[] })
                   aria-label={`Name of ${tag.name}`}
                   className="min-w-0 flex-1 rounded-md px-2 py-1.5 hover:bg-field focus:bg-field max-sm:text-[16px]"
                 />
-                <span className="text-sm text-ink-3 tabular-nums">
-                  {uses(tag.id)} {uses(tag.id) === 1 ? 'task' : 'tasks'}
-                </span>
-                <IconButton label={words.remove(tag.name)} onClick={() => remove(tag.id)}>
+                <span className="text-sm text-ink-3 tabular-nums">{countTasks(uses(tag.id))}</span>
+                <IconButton
+                  label={words.remove(tag.name)}
+                  // Ask first only when tasks would lose something.
+                  onClick={() => (uses(tag.id) > 0 ? setConfirming(tag.id) : remove(tag.id))}
+                >
                   <Trash2 size={16} />
                 </IconButton>
               </li>

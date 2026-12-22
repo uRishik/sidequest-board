@@ -11,7 +11,11 @@ export const TAG_WORDS = {
   labels: { add: 'Create a label', placeholder: 'Label name', empty: 'No labels yet. Create the first one below.' },
 } as const
 
-export const nextColor = (tags: Tag[]): Color => COLORS[(tags.length * 5 + 5) % COLORS.length]!
+/** The colour used least so far, so neighbours are easy to tell apart. */
+function nextColor(tags: Tag[]): Color {
+  const uses = (color: Color) => tags.filter((t) => t.color === color).length
+  return COLORS.toSorted((a, b) => uses(a) - uses(b))[0]!
+}
 
 export function useTags(table: TagTable): Tag[] {
   const members = useMembers()
