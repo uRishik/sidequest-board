@@ -1,0 +1,32 @@
+# Attacks the live project once a day with nothing but its public key, to prove
+# that guests still cannot reach each other's boards. The requests also count as
+# activity, which helps keep a free Supabase project from being paused.
+name: Live check
+on:
+  schedule:
+    - cron: '23 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: live-check
+
+jobs:
+  live:
+    # Forks have no project to check.
+    if: vars.VITE_SUPABASE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Both values are public: they ship in the browser bundle.
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node scripts/verify-rls.mjs

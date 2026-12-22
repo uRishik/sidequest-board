@@ -82,6 +82,8 @@ npm run verify:rls
 Does the same against your live project. It signs in two guests with the public
 key and fails if either can reach the other's data.
 
+GitHub runs the first set on every push and the live check once a day.
+
 ## How it is put together
 
 | Folder | Holds |
