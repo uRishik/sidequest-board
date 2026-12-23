@@ -1,9 +1,10 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { X } from 'lucide-react'
 import { Dialog } from 'radix-ui'
-import { Button, IconButton } from '@/components/Button'
+import { Button } from '@/components/Button'
+import { WindowHead } from '@/components/WindowHead'
 import { useCreateTask } from '@/data/hooks'
 import type { NewTask, Status, Task } from '@/data/types'
+import { STATUS_PAPER } from '@/features/cast/moods'
 import { groupByStatus, topPosition } from '@/lib/ordering'
 import { DueField, PriorityField, StatusField, TagField } from './fields'
 
@@ -62,16 +63,9 @@ export function NewTaskDialog({ status, title: startTitle, tasks, onCreated, onC
           className="dialog-in pointer-events-auto max-h-full w-full overflow-y-auto rounded-t-2xl bg-card shadow-[0_24px_56px_-12px_var(--lift)] sm:max-w-[600px] sm:rounded-2xl"
         >
           <form onSubmit={submit}>
-            <header className="flex items-center justify-between pt-4 pr-3 pl-5">
-              <Dialog.Title className="text-base font-semibold text-ink-3">New task</Dialog.Title>
-              <Dialog.Close asChild>
-                <IconButton label="Close">
-                  <X size={19} />
-                </IconButton>
-              </Dialog.Close>
-            </header>
+            <WindowHead paper={STATUS_PAPER[draft.status]} title="New task" />
 
-            <div className="px-5 pt-1">
+            <div className="px-5 pt-4">
               <input
                 ref={titleInput}
                 value={draft.title}

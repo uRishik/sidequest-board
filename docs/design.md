@@ -7,21 +7,24 @@ whole idea: the board stays a game, with tasks as tiles you can pick up, and the
 people around the table are cut-paper faces seen from the front and the side at
 the same time.
 
-- **One face, twenty-one pieces, six moods.** There is one drawing in the project.
-  A mood is a list of positions, one for each side of a die, and changing it
-  slides the same pieces into a new portrait. There are no image files and no
-  animation library.
+- **One drawing, six moods, six haircuts.** Every face is the same set of cut
+  pieces. A mood is a list of positions, one for each side of a die, and changing
+  it slides the pieces into a new portrait. A haircut and a set of papers make it
+  somebody else. The faces are drawn in code, with no image files and no animation
+  library.
 - **The faces do a job.** To Do wakes up when a task is picked up, the column
   under a held task looks surprised, and Done sees stars after a drop. It is the
   same information the highlighted tray gives, told a second way, so nothing is
-  lost for someone who cannot see it. They stand only where a column leaves room
-  and never take a click.
+  lost for someone who cannot see it. They are all the same size, look over the
+  edge of the table when a column leaves them little room, and never take a click.
+- **A color is a person.** Each of the eight team colors has a face of its own, so
+  picking a color for a teammate also picks who they are.
 - **Six flat papers, and the art never dims.** Yellow, cobalt, pink, green, tomato
   and sky are the same in both themes. Only the table behind them changes: white
   and lavender by day, ink by night.
 - **Color belongs to the head of a column.** Each status has one, used on the board,
-  in the progress track and all through the home page. Trays and tiles stay quiet, so
-  the work is easier to read than the decoration.
+  in the progress track, on top of an open task and all through the home page. Trays
+  and tiles stay quiet, so the work is easier to read than the decoration.
 - **Depth means you can pick it up or press it.** Tiles, teammate tokens and the
   main button have an edge. Everything else is flat paper.
 - **One color, one meaning on the tiles.** Yellow means act: the main button and
@@ -32,10 +35,11 @@ the same time.
   without color too. Each status has its own shape for the same reason.
 - **Two typefaces.** Dela Gothic One for posters, column names and the logo, Rubik for
   everything you read or type.
-- **The home page is edited like a film.** The opening ends on yellow and the story
-  begins on it. Four strips of paper cover the page when you press the button, and
-  each folds up into the head of its own column. The tiles that are dealt are the ones
-  the face was holding, and they are the tasks a new guest starts with.
+- **The home page is edited like a film.** Every scene has its own paper and no two
+  neighbors share one, so each cut is visible. Four strips of paper cover the page
+  when you press the button, and each folds up into the head of its own column. The
+  tiles that are dealt are the ones the face was holding, and they are the tasks a new
+  guest starts with.
 - **Motion answers the hand.** Eyes follow the pointer, a held tile swings with the
   direction of travel, and things move when you scroll or touch them, never in a loop.
   People who ask their system for less motion get none.
@@ -98,7 +102,12 @@ signing in a new guest would swap their board for an empty one.
 **The home page and the board have separate addresses.** The first version showed
 the home page only to people without a board, so anyone who came back never saw it
 again. Now `/` is always the home page and `/board` is always the board, and links
-to a task from before that still open.
+to a task from before that still open. Any other address gets a page that says so,
+with a real 404 status, and does not create a guest.
+
+**The board is a download of its own.** The home page appears without waiting for
+it, and it arrives in the background while someone is still reading. The main button
+unlocks when it is there, so pressing it never leads to a blank page.
 
 **The tests run against a real database.** `supabase/local` answers the requests
 this app makes with a real Postgres and the project's own migrations. The browser

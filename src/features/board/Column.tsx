@@ -48,8 +48,10 @@ export function Column(props: ColumnProps) {
   const cast = COLUMN_CAST[status]
   const justDone = status === 'done' && tasks.some((t) => t.id === landedId)
 
-  // Everyone wakes up when a task is picked up, and holds their breath when it is over their column.
-  const mood = justDone ? 'starry' : isTarget ? 'surprised' : dragging && cast.mood === 'asleep' ? 'awake' : cast.mood
+  // Everyone wakes up when a task is picked up, and holds their breath when it is
+  // over their column. When the filters leave them nothing, they are at a loss.
+  const lost = tasks.length === 0 && hidden > 0
+  const mood = justDone ? 'starry' : lost ? 'unsure' : isTarget ? 'surprised' : dragging && cast.mood === 'asleep' ? 'awake' : cast.mood
 
   return (
     <section

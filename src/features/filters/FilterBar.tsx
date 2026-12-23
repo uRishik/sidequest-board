@@ -19,7 +19,7 @@ interface FilterBarProps {
   labels: Tag[]
   shown: number
   onManageLabels: () => void
-  /** Phones keep the bar folded away until it is asked for. */
+  /** Small screens keep the bar folded away until it is asked for. */
   open: boolean
 }
 
@@ -37,7 +37,7 @@ export function FilterBar({ filters, onChange, onClear, members, labels, shown, 
   }, [])
 
   return (
-    <search className={clsx('flex flex-wrap items-center gap-2 px-4 pb-2 md:px-6 md:pb-4', !open && 'max-md:hidden')}>
+    <search className={clsx('flex flex-wrap items-center gap-2 px-4 pb-2 md:px-6 md:pb-4 short:pb-2', !open && 'max-md:hidden short:hidden')}>
       <label className="flex h-9 w-full items-center gap-2 rounded-[9px] bg-card px-3 text-ink-3 focus-within:outline-2 focus-within:outline-focus sm:w-64">
         <Search size={16} aria-hidden />
         <input

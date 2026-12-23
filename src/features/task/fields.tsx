@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react'
 import clsx from 'clsx'
-import { CalendarDays, Plus, X } from 'lucide-react'
+import { CalendarDays, ChevronDown, Plus, X } from 'lucide-react'
 import { PriorityDie, STATUS_TONES, StatusGlyph } from '@/components/glyphs'
 import { Menu, MenuClose, Option } from '@/components/Menu'
 import { TagView } from '@/components/Token'
@@ -26,7 +26,14 @@ const Hint = ({ children }: { children: ReactNode }) => <span className="flex it
 /** Says which field it is, then its value, so the spoken name matches the screen. */
 const Name = ({ children }: { children: string }) => <span className="sr-only">{children}: </span>
 
-export function StatusField({ value, onChange }: { value: Status; onChange: (status: Status) => void }) {
+interface StatusFieldProps {
+  value: Status
+  onChange: (status: Status) => void
+  /** Written large, as the title of a window. */
+  prominent?: boolean
+}
+
+export function StatusField({ value, onChange, prominent }: StatusFieldProps) {
   return (
     <Menu
       className="w-48"
@@ -34,11 +41,14 @@ export function StatusField({ value, onChange }: { value: Status; onChange: (sta
         <button
           type="button"
           data-tone={STATUS_TONES[value]}
-          className="inline-flex h-8 items-center gap-2 rounded-lg bg-tone-soft px-2.5 font-medium text-tone-text hover:brightness-97"
+          className={prominent
+            ? 'poster-type -ml-2 inline-flex h-10 items-center gap-2.5 rounded-lg px-2 text-xl hover:bg-ink/10'
+            : 'inline-flex h-8 items-center gap-2 rounded-lg bg-tone-soft px-2.5 font-medium text-tone-text hover:brightness-97'}
         >
           <Name>Status</Name>
-          <StatusGlyph status={value} />
+          <StatusGlyph status={value} size={prominent ? 20 : undefined} />
           {STATUS_NAMES[value]}
+          {prominent && <ChevronDown size={18} strokeWidth={2.6} aria-hidden />}
         </button>
       }
     >

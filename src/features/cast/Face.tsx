@@ -1,8 +1,42 @@
 import { memo, type CSSProperties, type ReactNode } from 'react'
 import clsx from 'clsx'
-import { INK, PAPER, PARTS, spotOf, type Look, type Mood, type Part } from './moods'
+import { INK, PAPER, PARTS, spotOf, type Hairdo, type Look, type Mood, type Part } from './moods'
 
 const star = <path d="M0-50 14-17 50-14 23 10 31 45 0 26-31 45-23 10-50-14-14-17Z" fill={PAPER.yellow} stroke={INK} strokeWidth="7" strokeLinejoin="round" />
+
+/** What each hairdo puts behind the head, over the forehead and on top. */
+const HAIRDOS: Record<Hairdo, { back: string; fringe: string; tuft: string }> = {
+  bob: {
+    back: 'M-150-40A150 150 0 0 1 150-40V150H-150Z',
+    fringe: 'M-120 0A120 120 0 0 1 120 0Z',
+    tuft: 'M0 0V-92A92 92 0 0 1 92 0Z',
+  },
+  long: {
+    back: 'M-158-40A158 158 0 0 1 158-40V330H-158Z',
+    fringe: 'M-126 4A126 126 0 0 1 126 4L94-14 62 10 30-14-4 10-38-14-72 10-100-14Z',
+    tuft: 'M0 0V-60A60 60 0 0 1 60 0Z',
+  },
+  bun: {
+    back: 'M-146-40A146 146 0 0 1 146-40V30H-146Z',
+    fringe: 'M-120 0A120 120 0 0 1 120 0Z',
+    tuft: 'M-26-96A56 56 0 1 1 86-96 56 56 0 1 1-26-96Z',
+  },
+  curls: {
+    back: 'M-120-150A46 46 0 0 0-172-80 46 46 0 0 0-178-4 46 46 0 0 0-168 72 46 46 0 0 0-96 128H96A46 46 0 0 0 168 72 46 46 0 0 0 178-4 46 46 0 0 0 172-80 46 46 0 0 0 120-150Z',
+    fringe: 'M-122 2A40 40 0 0 1-112-68 42 42 0 0 1-52-110 46 46 0 0 1 28-118 44 44 0 0 1 96-82 42 42 0 0 1 122 2 32 32 0 0 1 66 6 36 36 0 0 1 4 6 36 36 0 0 1-60 6 32 32 0 0 1-122 2Z',
+    tuft: 'M-6-34A38 38 0 1 1 70-34 38 38 0 1 1-6-34Z',
+  },
+  spikes: {
+    back: 'M-146-40A146 146 0 0 1 146-40V20H-146Z',
+    fringe: 'M-122 2-142-62-92-52-88-124-38-86 0-150 36-88 92-122 92-54 142-66 122 2Z',
+    tuft: 'M0 0 30-88 74-14Z',
+  },
+  beret: {
+    back: 'M-146-40A146 146 0 0 1 146-40V96H-146Z',
+    fringe: 'M-154-2C-176-92-70-128-6-126L2-158 22-154 18-124C112-116 184-62 150-2 96 18-100 18-154-2Z',
+    tuft: 'M0 0V-50A50 50 0 0 1 50 0Z',
+  },
+}
 
 /** Every piece, drawn around its own middle. */
 const cut = (look: Look): Record<Part, ReactNode> => {
@@ -10,9 +44,10 @@ const cut = (look: Look): Record<Part, ReactNode> => {
   const far = PAPER[look.far]
   const hair = PAPER[look.hair]
   const accent = PAPER[look.accent]
+  const hairdo = HAIRDOS[look.hairdo]
   const stripe = look.shirt === 'cobalt' || look.shirt === 'tomato' ? PAPER.white : INK
   return {
-    hairBack: <path d="M-150-40A150 150 0 0 1 150-40V150H-150Z" fill={hair} />,
+    hairBack: <path d={hairdo.back} fill={hair} />,
     neck: <><path d="M-46-50H46V34Q0 62-46 34Z" fill={far} /><path d="M-46-50H46L-46 24Z" fill={INK} opacity="0.22" /></>,
     body: (
       <>
@@ -25,8 +60,9 @@ const cut = (look: Look): Record<Part, ReactNode> => {
     headFar: <path d="M-60-170H20A120 120 0 0 1 140-50V40L62 176H-22Z" fill={far} />,
     headNear: <path d="M6-170H-22A118 118 0 0 0-140-52V58A118 118 0 0 0-22 176H4L22 140 38 116 24 98 42 76 26 58 78 44 16-52Z" fill={near} />,
     cheek: <circle r="26" fill={accent} />,
-    fringe: <path d="M-120 0A120 120 0 0 1 120 0Z" fill={hair} />,
-    tuft: <path d="M0 0V-92A92 92 0 0 1 92 0Z" fill={hair} />,
+    // A beret goes with the shirt, not with the hair.
+    fringe: <path d={hairdo.fringe} fill={look.hairdo === 'beret' ? PAPER[look.shirt] : hair} />,
+    tuft: <path d={hairdo.tuft} fill={hair} />,
     eyeNear: (
       <g className="eye">
         <path d="M-58 0Q0-58 58 0 0 58-58 0Z" fill={INK} />

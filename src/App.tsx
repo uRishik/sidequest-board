@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { WifiOff } from 'lucide-react'
 import { Brand } from '@/components/Brand'
@@ -9,20 +9,35 @@ import type { SampleBoard } from '@/data/types'
 import { BoardSkeleton } from '@/features/board/BoardSkeleton'
 import type { Point } from '@/features/board/deal'
 import { Home } from '@/features/home/Home'
+import { Lost } from '@/features/home/Lost'
 import { changeScene } from '@/lib/curtain'
 import { explain } from '@/lib/errors'
 import { isConfigured } from '@/lib/supabase'
-import { openBoard, useOnBoard } from '@/lib/url'
+import { openBoard, usePage } from '@/lib/url'
 import { useOnline } from '@/lib/useOnline'
-import { Workspace } from './Workspace'
+import type { Workspace } from './Workspace'
+
+export function App() {
+  return usePage() === 'lost' ? <Lost /> : <Game />
+}
+
+/** The board is a download of its own, so the home page does not have to wait for it. */
+function useWorkspace() {
+  const [part, setPart] = useState<{ Workspace: typeof Workspace } | { failed: true } | null>(null)
+  useEffect(() => {
+    import('./Workspace').then(setPart, () => setPart({ failed: true }))
+  }, [])
+  return part
+}
 
 /** Opens the guest session behind whichever page was asked for: home at /, the board at /board. */
-export function App() {
+function Game() {
   const session = useQuery({ queryKey: ['session'], queryFn: ensureGuest, enabled: isConfigured, staleTime: Infinity, networkMode: 'always' })
   const userId = session.data
   const tasks = useTasks(userId !== undefined)
   const dealBoard = useDealBoard()
-  const onBoard = useOnBoard()
+  const onBoard = usePage() === 'board'
+  const loaded = useWorkspace()
   const [dealtFrom, setDealtFrom] = useState<Point | null>(null)
   const [startEmpty, setStartEmpty] = useState(false)
   useLiveBoard(userId)
@@ -58,15 +73,18 @@ export function App() {
     return (
       <>
         <OfflineNotice />
-        <Home played={played} ready={tasks.isSuccess} onReturn={() => void changeScene(() => enter(null, false))} onDeal={deal} onStartEmpty={startWithNothing} />
+        <Home played={played} ready={tasks.isSuccess && loaded !== null} onReturn={() => void changeScene(() => enter(null, false))} onDeal={deal} onStartEmpty={startWithNothing} />
       </>
     )
   }
-  if (userId === undefined) return <Frame><BoardSkeleton /></Frame>
+  if (loaded && 'failed' in loaded) {
+    return <Frame><Trouble title="The board could not be loaded" detail="Check your connection, then try again." onRetry={() => window.location.reload()} /></Frame>
+  }
+  if (userId === undefined || !loaded) return <Frame><BoardSkeleton /></Frame>
   return (
     <div className="flex h-dvh flex-col">
       <OfflineNotice />
-      <Workspace dealtFrom={dealtFrom} startAdding={startEmpty} />
+      <loaded.Workspace dealtFrom={dealtFrom} startAdding={startEmpty} />
     </div>
   )
 }

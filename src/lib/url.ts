@@ -1,7 +1,8 @@
 import { useMemo, useSyncExternalStore } from 'react'
 
 /**
- * Two pages: the home page at / and the board at /board. The open task and the
+ * Two pages: the home page at / and the board at /board. Anything else is a
+ * wrong address, and says so. The open task and the
  * filters live in the board's query string, so a reload, the back button and a
  * bookmark all restore what was on screen.
  */
@@ -44,7 +45,12 @@ function go(next: string, mode: 'push' | 'replace') {
   notify()
 }
 
-export const useOnBoard = () => useAddress().split('?')[0] === BOARD
+type Page = 'home' | 'board' | 'lost'
+
+export function usePage(): Page {
+  const path = useAddress().split('?')[0]
+  return path === '/' ? 'home' : path === BOARD ? 'board' : 'lost'
+}
 export const openHome = () => go('/', 'push')
 export const openBoard = () => go(BOARD, 'push')
 

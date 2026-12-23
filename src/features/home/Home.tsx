@@ -50,10 +50,10 @@ export function Home({ onDeal, ...rest }: HomeProps) {
       <header className="home-bar">
         <div className="home-width flex h-18 items-center gap-1">
           <Brand />
-          <nav aria-label="On this page" className="ml-auto flex max-md:hidden">
+          <nav aria-label="On this page" className="ml-auto flex max-md:hidden short:hidden">
             {LINKS.map(([href, text]) => <a key={href} href={href} className="rounded-lg px-3 py-2 text-md font-semibold hover:bg-ink/10">{text}</a>)}
           </nav>
-          <IconButton label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'} className="!text-ink max-md:ml-auto" onClick={toggle}>
+          <IconButton label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'} className="!text-ink max-md:ml-auto short:ml-auto" onClick={toggle}>
             {theme === 'dark' ? <Sun size={19} strokeWidth={2.4} /> : <Moon size={19} strokeWidth={2.4} />}
           </IconButton>
         </div>
@@ -61,7 +61,7 @@ export function Home({ onDeal, ...rest }: HomeProps) {
       <main>
         <Opening sample={sample} {...waysIn} />
         <Story sample={sample} />
-        <Posters theme={theme} onToggleTheme={toggle} />
+        <Posters sample={sample} theme={theme} onToggleTheme={toggle} />
         <TwoTabs />
         <Finish {...waysIn} />
       </main>

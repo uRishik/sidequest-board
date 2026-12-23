@@ -2,19 +2,19 @@ import { useState, type CSSProperties } from 'react'
 import { StatusGlyph } from '@/components/glyphs'
 import { STATUS_NAMES, type Status } from '@/data/types'
 import { Face } from '@/features/cast/Face'
-import { STATUS_PAPER, type Look } from '@/features/cast/moods'
+import { STATUS_PAPER, type Look, type Paper } from '@/features/cast/moods'
 
-const FACTS = [
-  { title: 'Private to you', text: 'Nobody else can see or change your tasks. The database itself refuses, whatever the page asks for.' },
-  { title: 'Nothing to sign up for', text: 'Your board is made when you arrive and is still there when you come back in this browser.' },
-  { title: 'Fine on a bad connection', text: 'Changes made offline wait their turn, then go out in the order you made them.' },
+const FACTS: { title: string; text: string; paper: Paper }[] = [
+  { paper: 'yellow', title: 'Private to you', text: 'Nobody else can see or change your tasks. The database itself refuses, whatever the page asks for.' },
+  { paper: 'pink', title: 'Nothing to sign up for', text: 'Your board is made when you arrive and is still there when you come back in this browser.' },
+  { paper: 'green', title: 'Fine on a bad connection', text: 'Changes made offline wait their turn, then go out in the order you made them.' },
 ]
 
 const COLUMNS: Status[] = ['todo', 'in_progress', 'done']
 
 const WATCHERS: { name: string; look: Look }[] = [
-  { name: 'mine', look: { near: 'pink', far: 'cobalt', hair: 'tomato', accent: 'green', iris: 'cobalt', shirt: 'white' } },
-  { name: 'other', look: { near: 'yellow', far: 'tomato', hair: 'green', accent: 'cobalt', iris: 'tomato', shirt: 'white' } },
+  { name: 'mine', look: { near: 'pink', far: 'cobalt', hair: 'tomato', hairdo: 'bun', accent: 'green', iris: 'cobalt', shirt: 'white' } },
+  { name: 'other', look: { near: 'yellow', far: 'tomato', hair: 'green', hairdo: 'curls', accent: 'cobalt', iris: 'tomato', shirt: 'white' } },
 ]
 
 /** Two windows on one board, and someone behind each: move a tile in the first and the second follows. */
@@ -22,7 +22,7 @@ export function TwoTabs() {
   const [spot, setSpot] = useState(0)
 
   return (
-    <section id="tabs" aria-labelledby="tabs-title" className="tabs">
+    <section id="tabs" aria-labelledby="tabs-title" data-paper="sky" className="tabs">
       <div className="home-width py-24 lg:py-32">
         <div className="grid items-center gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)]">
           <div>
@@ -47,15 +47,15 @@ export function TwoTabs() {
             ))}
           </div>
         </div>
-        <ul className="mt-20 grid gap-x-12 gap-y-10 md:grid-cols-3 lg:mt-28">
-          {FACTS.map(({ title, text }) => (
-            <li key={title}>
-              <h3 className="poster-type text-xl">{title}</h3>
-              <p className="mt-2 max-w-[40ch] text-md font-medium text-ink-2">{text}</p>
-            </li>
-          ))}
-        </ul>
       </div>
+      <ul className="facts">
+        {FACTS.map(({ title, text, paper }) => (
+          <li key={title} data-paper={paper} className="poster">
+            <h3 className="poster-type text-fact">{title}</h3>
+            <p className="mt-3 max-w-[36ch] text-lg font-medium text-ink-2">{text}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

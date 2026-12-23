@@ -3,7 +3,7 @@ import { Button } from '@/components/Button'
 import type { SampleBoard } from '@/data/types'
 import { TaskCard } from '@/features/board/TaskCard'
 import { Face } from '@/features/cast/Face'
-import type { Look, Mood, Paper } from '@/features/cast/moods'
+import type { Ground, Look, Mood } from '@/features/cast/moods'
 import { prefersStill } from '@/lib/motion'
 import { Die } from './Die'
 import type { WaysIn } from './Home'
@@ -12,14 +12,14 @@ import { Stage } from './Stage'
 /** Titles of the tiles held in the hand, left to right. */
 const HAND = ['Draw the winter', 'Save file is lost', 'Let players remap', 'Color-blind friendly', 'Make the double jump']
 
-/** A face for each side of the die. */
-const FACES: Record<number, { mood: Mood; paper: Paper; look: Look; says: string }> = {
-  1: { mood: 'asleep', paper: 'sky', says: 'One. Fast asleep.', look: { near: 'pink', far: 'cobalt', hair: 'tomato', accent: 'green', iris: 'green', shirt: 'white' } },
-  2: { mood: 'awake', paper: 'yellow', says: 'Two. Wide awake.', look: { near: 'pink', far: 'cobalt', hair: 'tomato', accent: 'green', iris: 'cobalt', shirt: 'white' } },
-  3: { mood: 'unsure', paper: 'pink', says: 'Three. Not so sure.', look: { near: 'cobalt', far: 'yellow', hair: 'tomato', accent: 'white', iris: 'tomato', shirt: 'white' } },
-  4: { mood: 'surprised', paper: 'green', says: 'Four. Oh!', look: { near: 'yellow', far: 'pink', hair: 'cobalt', accent: 'tomato', iris: 'green', shirt: 'white' } },
-  5: { mood: 'pleased', paper: 'cobalt', says: 'Five. Very pleased.', look: { near: 'pink', far: 'yellow', hair: 'tomato', accent: 'green', iris: 'cobalt', shirt: 'white' } },
-  6: { mood: 'starry', paper: 'tomato', says: 'Six. Star player.', look: { near: 'yellow', far: 'cobalt', hair: 'pink', accent: 'green', iris: 'green', shirt: 'white' } },
+/** A face for each side of the die. None is on yellow, because the next scene is. */
+const FACES: Record<number, { mood: Mood; paper: Ground; look: Look; says: string }> = {
+  1: { mood: 'asleep', paper: 'ink', says: 'One. Fast asleep.', look: { near: 'pink', far: 'cobalt', hair: 'tomato', hairdo: 'long', accent: 'green', iris: 'green', shirt: 'white' } },
+  2: { mood: 'awake', paper: 'tomato', says: 'Two. Wide awake.', look: { near: 'pink', far: 'cobalt', hair: 'yellow', hairdo: 'bob', accent: 'green', iris: 'cobalt', shirt: 'white' } },
+  3: { mood: 'unsure', paper: 'pink', says: 'Three. Not so sure.', look: { near: 'cobalt', far: 'yellow', hair: 'tomato', hairdo: 'beret', accent: 'white', iris: 'tomato', shirt: 'green' } },
+  4: { mood: 'surprised', paper: 'green', says: 'Four. Oh!', look: { near: 'yellow', far: 'pink', hair: 'cobalt', hairdo: 'curls', accent: 'tomato', iris: 'green', shirt: 'white' } },
+  5: { mood: 'pleased', paper: 'cobalt', says: 'Five. Very pleased.', look: { near: 'pink', far: 'yellow', hair: 'tomato', hairdo: 'bun', accent: 'green', iris: 'cobalt', shirt: 'white' } },
+  6: { mood: 'starry', paper: 'sky', says: 'Six. Star player.', look: { near: 'yellow', far: 'cobalt', hair: 'pink', hairdo: 'spikes', accent: 'green', iris: 'green', shirt: 'white' } },
 }
 
 /** How long the die is in the air before it lands on the head. */
@@ -74,11 +74,11 @@ export function Opening({ sample, played, ready, onDeal, onStartEmpty, onReturn 
       </div>
 
       <div className="home-width words">
-        <h2 className="poster-type text-hero">Your move</h2>
-        <p className="mt-6 max-w-[34ch] text-xl font-medium text-balance text-ink-2 max-lg:text-lg">
+        <h2 className="poster-type text-hero short:text-[52px]">Your move</h2>
+        <p className="mt-6 max-w-[34ch] text-xl font-medium text-balance text-ink-2 max-lg:text-lg short:mt-3 short:text-md">
           A task board with an audience. Pick a task up, carry it across, put it down, and see how they take it.
         </p>
-        <div className="mt-8 flex flex-wrap items-center gap-3 max-sm:gap-2">
+        <div className="mt-8 flex flex-wrap items-center gap-3 max-sm:gap-2 short:mt-4">
           {played ? (
             <Button variant="primary" className="btn-ink h-14 px-7 text-lg" onClick={onReturn}>Open your board</Button>
           ) : (

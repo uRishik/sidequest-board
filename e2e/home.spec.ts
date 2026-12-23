@@ -83,10 +83,34 @@ test('nothing on the home page is cut off or covered at any width', async ({ pag
         ...[...document.querySelectorAll('.opening .words :is(h2, p, button)')]
           .filter((e) => box(e).right > die.left && box(e).bottom > die.top)
           .map((e) => `under the die: ${name(e)}`),
+        ...[...document.querySelectorAll('.home-bar :is(h1 > *, a, button)')]
+          .filter((bar) => [...document.querySelectorAll('.die, .roll-name')].some((e) => box(bar).width > 0 && box(e).right > box(bar).left && box(e).left < box(bar).right && box(e).top < box(bar).bottom))
+          .map((e) => `the die covers: ${name(e)}`),
+        ...(box(document.querySelector('.roll-name')!).right > innerWidth - 12 ? ['the name of the die touches the edge'] : []),
+        ...(box(document.querySelector('.opening .words button')!).bottom > innerHeight ? ['the way in is below the first screen'] : []),
       ]
     })
     expect(faults, `at ${width} by ${height}`).toEqual([])
   }
+})
+
+test('a wrong address says so, and leads back', async ({ board, page }) => {
+  await page.goto('/nowhere')
+  await expect(page.getByRole('heading', { name: 'Wrong square' })).toBeVisible()
+  await board.button('Back to the start').click()
+  await expect(page).toHaveURL('/')
+  await expect(board.button('Deal a sample board')).toBeEnabled()
+})
+
+test('the home page does not wait for the board to download', async ({ page }) => {
+  let letGo = () => {}
+  const held = new Promise<void>((resolve) => { letGo = resolve })
+  await page.route(/Workspace/, async (route) => { await held; await route.continue() })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Your move' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Deal a sample board' })).toBeDisabled()
+  letGo()
+  await expect(page.getByRole('button', { name: 'Deal a sample board' })).toBeEnabled()
 })
 
 test('with reduced motion nothing flies, and everything still works', async ({ board, page }) => {

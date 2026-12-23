@@ -39,7 +39,8 @@ project's own schema and security rules, so it starts empty every time.
 - **Task details**: description, priority, due date, assignees, labels, links,
   comments and a history of every change.
 - **Undo** for deleted tasks and comments, with everything that belonged to them.
-- **Team and labels** you can add, rename, recolor and remove.
+- **Team and labels** you can add, rename, recolor and remove. Every team color
+  comes with its own face.
 - **Search and filters** by title, priority, assignee, label and due date. They
   live in the address bar, so a filtered view survives a reload.
 - **A progress track** with one space per task, plus done, total and overdue
@@ -47,7 +48,8 @@ project's own schema and security rules, so it starts empty every time.
 - **Works when the network does not.** Changes show at once, undo themselves if
   the server refuses them, and wait their turn if you go offline. Closing the tab
   warns you if something is still unsaved.
-- Light and dark themes, and a phone layout with one column per swipe.
+- Light and dark themes, and a phone layout with one column per swipe. Turned on
+  its side, a phone folds the filters away to leave room for the tasks.
 
 ![The same board in the dark theme](docs/board-dark.png)
 

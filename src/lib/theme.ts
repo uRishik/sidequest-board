@@ -7,7 +7,7 @@ type Theme = 'light' | 'dark'
  * Must match --table in index.css and the first sheet of the opening.
  */
 const BAR = {
-  home: { light: '#ffc21f', dark: '#15123a' },
+  home: { light: '#ff4b33', dark: '#15123a' },
   board: { light: '#eceeff', dark: '#15123a' },
 }
 

@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import clsx from 'clsx'
-import type { Paper } from '@/features/cast/moods'
+import type { Ground } from '@/features/cast/moods'
 
 interface StageProps {
-  paper: Paper
+  paper: Ground
   className?: string
   children: ReactNode
 }

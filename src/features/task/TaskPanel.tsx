@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react'
-import { Trash2, X } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import { Dialog, Tabs } from 'radix-ui'
 import { IconButton } from '@/components/Button'
 import { EditableText } from '@/components/EditableText'
 import { LinkList } from '@/components/Links'
+import { WindowHead } from '@/components/WindowHead'
 import { useDeleteTask, useMoveTask, useToggleTag, useUpdateTask } from '@/data/hooks'
 import type { Status, Task, TaskPatch } from '@/data/types'
+import { STATUS_PAPER } from '@/features/cast/moods'
 import { fullTime } from '@/lib/dates'
 import { focusDialog } from '@/lib/keyboard'
 import { groupByStatus, topPosition } from '@/lib/ordering'
@@ -47,26 +49,21 @@ export function TaskPanel({ task, tasks, onClose }: TaskPanelProps) {
         className="panel-in fixed inset-y-0 right-0 z-40 flex w-full flex-col bg-card outline-none sm:w-[500px] sm:shadow-[-24px_0_48px_-16px_var(--lift)]"
       >
         <Dialog.Title className="sr-only">{task.title}</Dialog.Title>
-        <header className="flex items-center gap-1 px-5 pt-4 pb-2">
-          <StatusField value={task.status} onChange={changeStatus} />
-          <span className="flex-1" />
+        <WindowHead paper={STATUS_PAPER[task.status]}>
+          <StatusField prominent value={task.status} onChange={changeStatus} />
           <IconButton
             label="Delete task"
+            className="ml-auto"
             onClick={() => {
               remove(task)
               onClose()
             }}
           >
-            <Trash2 size={17} />
+            <Trash2 size={18} strokeWidth={2.2} />
           </IconButton>
-          <Dialog.Close asChild>
-            <IconButton label="Close">
-              <X size={19} />
-            </IconButton>
-          </Dialog.Close>
-        </header>
+        </WindowHead>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-8">
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-8">
           <EditableText
             value={task.title}
             onCommit={(title) => save({ title })}

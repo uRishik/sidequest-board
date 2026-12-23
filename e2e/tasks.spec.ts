@@ -90,6 +90,7 @@ test('filters narrow the board, explain an empty result and survive a reload', a
   await board.reload()
   await expect(page.locator('[data-card]')).toHaveCount(1)
   await page.getByPlaceholder('Search tasks').fill('nothing like this')
+  await expect(page.locator('.bystander .face[data-mood="unsure"]')).toHaveCount(4)
   await expect(page.getByText('No task matches these filters')).toBeVisible()
   await board.button('Clear filters').click()
   await expect(page.locator('[data-card]')).toHaveCount(11)

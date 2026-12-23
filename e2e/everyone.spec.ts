@@ -51,6 +51,18 @@ for (const colorScheme of ['light', 'dark'] as const) {
   })
 }
 
+test('a phone on its side still shows whole tasks, and hides the filters behind a button', async ({ board, page }) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  await board.dealSample()
+  await expect(board.card('Let players remap')).toBeInViewport({ ratio: 1 })
+  expect((await board.card('Let players remap').boundingBox())!.y).toBeLessThan(120)
+  await expect(page.getByPlaceholder('Search tasks')).toBeHidden()
+  await board.button('Search and filter').click()
+  await expect(page.getByPlaceholder('Search tasks')).toBeVisible()
+  await page.setViewportSize({ width: 1440, height: 860 })
+  await expect(board.button('Search and filter')).toBeHidden()
+})
+
 test('nothing spills out at any width, whatever people type', async ({ board, page }) => {
   await board.dealSample()
   await page.keyboard.press('n')

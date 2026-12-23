@@ -107,16 +107,16 @@ export function Workspace({ dealtFrom, startAdding }: WorkspaceProps) {
   return (
     <>
       <header className="shrink-0">
-        <div className="mx-auto flex max-w-[1720px] flex-wrap items-center gap-x-6 gap-y-2 px-4 pt-3.5 pb-3 md:px-6">
+        <div className="mx-auto flex max-w-[1720px] flex-wrap items-center gap-x-6 gap-y-2 px-4 pt-3.5 pb-3 md:px-6 short:flex-nowrap short:gap-x-4 short:pt-2 short:pb-1">
           <Brand onOpen={() => void changeScene(openHome)} />
           {ready && tasks.length > 0 && (
-            <div className="order-last flex w-full min-w-0 lg:order-none lg:w-auto lg:flex-1">
+            <div className="order-last flex w-full min-w-0 lg:order-none lg:w-auto lg:flex-1 short:order-none short:w-auto short:flex-1">
               <ScoreTrack tasks={tasks} overdueOnly={filters.due === 'overdue'} onToggleOverdue={() => setFilters({ due: filters.due === 'overdue' ? null : 'overdue' })} />
             </div>
           )}
           <div className="ml-auto flex min-h-9 items-center gap-1">
             <TeamTokens members={members} selected={filters.assignees} onChange={(assignees) => setFilters({ assignees })} onManage={() => setPopup({ kind: 'manage', table: 'members' })} />
-            <IconButton label="Search and filter" className="md:hidden" aria-expanded={filtersOpen || filtering} disabled={!ready} onClick={() => setFiltersOpen(!filtersOpen)}>
+            <IconButton label="Search and filter" className="md:hidden short:grid!" aria-expanded={filtersOpen || filtering} disabled={!ready} onClick={() => setFiltersOpen(!filtersOpen)}>
               <ListFilter size={19} />
             </IconButton>
             <IconButton label="Manage team" disabled={!ready} onClick={() => setPopup({ kind: 'manage', table: 'members' })}><UserRoundPlus size={18} /></IconButton>
@@ -131,7 +131,7 @@ export function Workspace({ dealtFrom, startAdding }: WorkspaceProps) {
         </div>
       </header>
 
-      <main className="relative mx-auto flex min-h-0 w-full max-w-[1720px] flex-1 flex-col pt-3 md:pt-4">
+      <main className="relative mx-auto flex min-h-0 w-full max-w-[1720px] flex-1 flex-col pt-2 md:pt-4 short:pt-1">
         {tasksQuery.isPending && <BoardSkeleton />}
         {tasksQuery.isError && !tasksQuery.data && (
           <Trouble title="Your tasks could not be loaded" detail={explain(tasksQuery.error)} onRetry={() => void tasksQuery.refetch()} busy={tasksQuery.isFetching} />

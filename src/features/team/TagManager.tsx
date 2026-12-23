@@ -1,28 +1,32 @@
 import { useState } from 'react'
-import { Trash2, X } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { Button, IconButton } from '@/components/Button'
 import { EditableText } from '@/components/EditableText'
 import { Menu, MenuClose } from '@/components/Menu'
-import { initials, LabelChip, Token } from '@/components/Token'
+import { LabelChip } from '@/components/Token'
+import { WindowHead } from '@/components/WindowHead'
 import type { TagTable } from '@/data/api'
 import { useDeleteTag, useUpdateTag } from '@/data/hooks'
 import { COLORS, type Color, type Tag, type Task } from '@/data/types'
+import { Portrait } from '@/features/cast/Portrait'
 import { focusDialog } from '@/lib/keyboard'
 import { NewTagForm, TAG_WORDS, useTags } from '@/features/task/TagPicker'
 
 const WORDS = {
   members: {
+    paper: 'sky',
     title: 'Team',
-    about: 'People you can assign tasks to.',
+    about: 'People you can assign tasks to. Press a face to change its color.',
     remove: (name: string) => `Remove ${name} from the team`,
   },
   labels: {
+    paper: 'pink',
     title: 'Labels',
     about: 'Tags for grouping and filtering tasks.',
     remove: (name: string) => `Delete the ${name} label`,
   },
-}
+} as const
 
 /** The bin button disappears when it asks, so focus moves to the safe answer. */
 const focusOnMount = (button: HTMLButtonElement | null) => button?.focus()
@@ -43,23 +47,15 @@ export function TagManager({ table, tasks }: { table: TagTable; tasks: Task[] })
     <Dialog.Portal>
       <Dialog.Overlay className="overlay-in fixed inset-0 z-30 bg-(--scrim)" />
       <div className="pointer-events-none fixed inset-0 z-40 flex items-end justify-center sm:items-start sm:p-4 sm:pt-[14vh]">
-        <Dialog.Content onOpenAutoFocus={focusDialog} className="dialog-in pointer-events-auto flex max-h-[80dvh] w-full flex-col rounded-t-2xl bg-card shadow-[0_24px_56px_-12px_var(--lift)] outline-none sm:max-w-md sm:rounded-2xl">
-          <header className="flex items-start justify-between pt-4 pr-3 pl-5">
-            <div>
-              <Dialog.Title className="text-lg font-semibold">{words.title}</Dialog.Title>
-              <Dialog.Description className="text-ink-3">{words.about}</Dialog.Description>
-            </div>
-            <Dialog.Close asChild>
-              <IconButton label="Close">
-                <X size={19} />
-              </IconButton>
-            </Dialog.Close>
-          </header>
+        <Dialog.Content onOpenAutoFocus={focusDialog} className="dialog-in pointer-events-auto flex max-h-[80dvh] w-full flex-col overflow-clip rounded-t-2xl bg-card shadow-[0_24px_56px_-12px_var(--lift)] outline-none sm:max-w-md sm:rounded-2xl">
+          <WindowHead paper={words.paper} title={words.title} />
+          <Dialog.Description className="px-5 pt-4 text-ink-2">{words.about}</Dialog.Description>
 
           <ul className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
             {tags.length === 0 && <li className="px-2 py-3 text-ink-3">{TAG_WORDS[table].empty}</li>}
             {tags.map((tag) => confirming === tag.id ? (
-              <li key={tag.id} className="flex items-center gap-2 rounded-lg bg-field py-1 pr-1 pl-3">
+              <li key={tag.id} className="flex items-center gap-2 rounded-xl bg-field px-2 py-1">
+                {table === 'members' && <Portrait color={tag.color} mood="surprised" />}
                 <p className="min-w-0 flex-1 wrap-anywhere">
                   {table === 'members' ? 'Remove' : 'Delete'} {tag.name} from {countTasks(uses(tag.id))}?
                 </p>
@@ -108,11 +104,11 @@ function ColorMenu({ table, tag, onPick }: { table: TagTable; tag: Tag; onPick: 
       trigger={
         <button
           type="button"
-          // Starts with what is visible, so voice control can find it.
-          aria-label={`${table === 'members' ? initials(tag.name) : 'Aa'}, change the color of ${tag.name}`}
+          // A label starts with what is visible, so voice control can find it.
+          aria-label={table === 'members' ? `Change the color of ${tag.name}` : `Aa, change the color of ${tag.name}`}
           className="grid min-h-8 min-w-8 place-items-center rounded-full"
         >
-          {table === 'members' ? <Token member={tag} size="md" /> : <LabelChip label={{ ...tag, name: 'Aa' }} />}
+          {table === 'members' ? <Portrait color={tag.color} mood="awake" /> : <LabelChip label={{ ...tag, name: 'Aa' }} />}
         </button>
       }
     >

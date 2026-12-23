@@ -4,6 +4,10 @@ import type { Color, Status } from '@/data/types'
 export const INK = '#15123a'
 export const PAPER = { yellow: '#ffc21f', cobalt: '#2f4bff', pink: '#ff9ccd', green: '#16c784', tomato: '#ff4b33', sky: '#8fd0ff', white: '#ffffff' } as const
 export type Paper = keyof typeof PAPER
+/** What a whole scene can be painted in. */
+export type Ground = Paper | 'ink'
+
+export type Hairdo = 'bob' | 'long' | 'bun' | 'curls' | 'spikes' | 'beret'
 
 /** Which paper each piece of a face is cut from. */
 export interface Look {
@@ -11,6 +15,7 @@ export interface Look {
   near: Paper
   far: Paper
   hair: Paper
+  hairdo: Hairdo
   accent: Paper
   iris: Paper
   shirt: Paper
@@ -100,20 +105,20 @@ export const STATUS_PAPER: Record<Status, Paper> = { todo: 'yellow', in_progress
 
 /** Who stands under each column: how they feel about its tasks, and what they are cut from. */
 export const COLUMN_CAST: Record<Status, { mood: Mood; look: Look }> = {
-  todo: { mood: 'asleep', look: { near: 'pink', far: 'cobalt', hair: 'tomato', accent: 'green', iris: 'green', shirt: 'yellow' } },
-  in_progress: { mood: 'awake', look: { near: 'yellow', far: 'pink', hair: 'tomato', accent: 'green', iris: 'cobalt', shirt: 'cobalt' } },
-  in_review: { mood: 'unsure', look: { near: 'cobalt', far: 'yellow', hair: 'green', accent: 'white', iris: 'tomato', shirt: 'pink' } },
-  done: { mood: 'pleased', look: { near: 'pink', far: 'yellow', hair: 'cobalt', accent: 'tomato', iris: 'cobalt', shirt: 'green' } },
+  todo: { mood: 'asleep', look: { near: 'pink', far: 'cobalt', hair: 'tomato', hairdo: 'bob', accent: 'green', iris: 'green', shirt: 'yellow' } },
+  in_progress: { mood: 'awake', look: { near: 'yellow', far: 'pink', hair: 'tomato', hairdo: 'spikes', accent: 'green', iris: 'cobalt', shirt: 'cobalt' } },
+  in_review: { mood: 'unsure', look: { near: 'cobalt', far: 'yellow', hair: 'green', hairdo: 'beret', accent: 'white', iris: 'tomato', shirt: 'pink' } },
+  done: { mood: 'pleased', look: { near: 'pink', far: 'yellow', hair: 'cobalt', hairdo: 'curls', accent: 'tomato', iris: 'cobalt', shirt: 'green' } },
 }
 
 /** One for every colour a teammate can have. */
 export const TEAM: Record<Color, Look> = {
-  blue: { near: 'pink', far: 'yellow', hair: 'cobalt', accent: 'tomato', iris: 'cobalt', shirt: 'cobalt' },
-  orange: { near: 'yellow', far: 'pink', hair: 'tomato', accent: 'green', iris: 'green', shirt: 'tomato' },
-  green: { near: 'sky', far: 'yellow', hair: 'green', accent: 'tomato', iris: 'tomato', shirt: 'green' },
-  plum: { near: 'cobalt', far: 'pink', hair: 'yellow', accent: 'white', iris: 'tomato', shirt: 'white' },
-  teal: { near: 'yellow', far: 'green', hair: 'sky', accent: 'pink', iris: 'cobalt', shirt: 'sky' },
-  pink: { near: 'green', far: 'cobalt', hair: 'pink', accent: 'yellow', iris: 'tomato', shirt: 'pink' },
-  yellow: { near: 'tomato', far: 'sky', hair: 'yellow', accent: 'white', iris: 'cobalt', shirt: 'yellow' },
-  red: { near: 'pink', far: 'sky', hair: 'tomato', accent: 'green', iris: 'green', shirt: 'tomato' },
+  blue: { near: 'pink', far: 'yellow', hair: 'cobalt', hairdo: 'bob', accent: 'tomato', iris: 'cobalt', shirt: 'cobalt' },
+  orange: { near: 'yellow', far: 'pink', hair: 'tomato', hairdo: 'curls', accent: 'green', iris: 'green', shirt: 'tomato' },
+  green: { near: 'sky', far: 'yellow', hair: 'green', hairdo: 'spikes', accent: 'tomato', iris: 'tomato', shirt: 'green' },
+  plum: { near: 'cobalt', far: 'pink', hair: 'yellow', hairdo: 'bun', accent: 'white', iris: 'tomato', shirt: 'white' },
+  teal: { near: 'yellow', far: 'green', hair: 'sky', hairdo: 'beret', accent: 'pink', iris: 'cobalt', shirt: 'tomato' },
+  pink: { near: 'green', far: 'cobalt', hair: 'pink', hairdo: 'long', accent: 'yellow', iris: 'tomato', shirt: 'pink' },
+  yellow: { near: 'tomato', far: 'sky', hair: 'yellow', hairdo: 'spikes', accent: 'white', iris: 'cobalt', shirt: 'yellow' },
+  red: { near: 'pink', far: 'sky', hair: 'tomato', hairdo: 'bun', accent: 'green', iris: 'green', shirt: 'tomato' },
 }
