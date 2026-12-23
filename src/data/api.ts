@@ -1,6 +1,6 @@
 import { hasCode } from '@/lib/errors'
 import type { PositionChange } from '@/lib/ordering'
-import { supabase } from '@/lib/supabase'
+import { connect } from '@/lib/supabase'
 import type { Activity, Comment, NewTask, SampleBoard, Status, Tag, Task, TaskPatch } from './types'
 
 /**
@@ -15,6 +15,7 @@ type TaskRow = Omit<Task, 'assigneeIds' | 'labelIds' | 'commentCount'> & {
 }
 
 export async function fetchTasks(): Promise<Task[]> {
+  const supabase = await connect()
   const { data } = await supabase
     .from('tasks')
     .select(
@@ -35,6 +36,7 @@ export async function fetchTasks(): Promise<Task[]> {
 }
 
 export async function createTask(task: NewTask): Promise<void> {
+  const supabase = await connect()
   const { error } = await supabase.rpc('create_task', {
     p_id: task.id,
     p_title: task.title,
@@ -52,16 +54,19 @@ export async function createTask(task: NewTask): Promise<void> {
 }
 
 export async function updateTask(id: string, patch: TaskPatch): Promise<void> {
+  const supabase = await connect()
   await supabase.from('tasks').update(patch).eq('id', id).throwOnError()
 }
 
 /** All in one statement, so a column is never left half reordered. */
 export async function moveTasks(moves: (PositionChange & { status?: Status })[]): Promise<void> {
+  const supabase = await connect()
   await supabase.rpc('move_tasks', { p_moves: moves }).throwOnError()
 }
 
 /** Deleting only hides a row, which is what makes undo possible. */
 export async function setDeleted(table: 'tasks' | 'comments', id: string, deleted: boolean): Promise<void> {
+  const supabase = await connect()
   // The database replaces this time with its own.
   await supabase
     .from(table)
@@ -79,6 +84,7 @@ const LINKS = {
 } as const
 
 export async function fetchTags(table: TagTable): Promise<Tag[]> {
+  const supabase = await connect()
   const { data } = await supabase
     .from(table)
     .select('id, name, color, created_at')
@@ -90,6 +96,7 @@ export async function fetchTags(table: TagTable): Promise<Tag[]> {
 }
 
 export async function createTag(table: TagTable, tag: Pick<Tag, 'id' | 'name' | 'color'>): Promise<void> {
+  const supabase = await connect()
   const { error } = await supabase.from(table).insert(tag)
   // The same id twice is our own retry. The same name twice is a real conflict.
   if (error && !(hasCode(error, '23505') && error.message.includes('_pkey'))) throw error
@@ -100,14 +107,17 @@ export async function updateTag(
   id: string,
   patch: Partial<Pick<Tag, 'name' | 'color'>>,
 ): Promise<void> {
+  const supabase = await connect()
   await supabase.from(table).update(patch).eq('id', id).throwOnError()
 }
 
 export async function deleteTag(table: TagTable, id: string): Promise<void> {
+  const supabase = await connect()
   await supabase.from(table).delete().eq('id', id).throwOnError()
 }
 
 export async function setTagOnTask(table: TagTable, taskId: string, tagId: string, on: boolean): Promise<void> {
+  const supabase = await connect()
   const link = LINKS[table]
   if (on) {
     const { error } = await supabase.from(link.table).insert({ task_id: taskId, [link.column]: tagId })
@@ -118,6 +128,7 @@ export async function setTagOnTask(table: TagTable, taskId: string, tagId: strin
 }
 
 export async function fetchComments(taskId: string): Promise<Comment[]> {
+  const supabase = await connect()
   const { data } = await supabase
     .from('comments')
     .select('id, task_id, body, created_at')
@@ -131,12 +142,14 @@ export async function fetchComments(taskId: string): Promise<Comment[]> {
 }
 
 export async function createComment(comment: Pick<Comment, 'id' | 'task_id' | 'body'>): Promise<void> {
+  const supabase = await connect()
   const { error } = await supabase.from('comments').insert(comment)
   if (error && !hasCode(error, '23505')) throw error
 }
 
 /** A whole board in two steps: first the pieces, then what connects them. */
 export async function createBoard({ members, labels, tasks, comments }: SampleBoard): Promise<void> {
+  const supabase = await connect()
   const plain = ({ id, name, color }: Tag) => ({ id, name, color })
   await Promise.all([
     supabase.from('members').insert(members.map(plain)).throwOnError(),
@@ -163,6 +176,7 @@ export async function createBoard({ members, labels, tasks, comments }: SampleBo
 }
 
 export async function fetchActivity(taskId: string): Promise<Activity[]> {
+  const supabase = await connect()
   const { data } = await supabase
     .from('activity')
     .select('id, kind, old_value, new_value, created_at')

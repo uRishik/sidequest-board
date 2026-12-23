@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase'
+import { connect } from '@/lib/supabase'
 
 /**
  * True when this browser has no saved session. Read once at startup, so a new
@@ -19,6 +19,7 @@ function readStorage(): Record<string, unknown> {
 let pending: Promise<string> | null = null
 
 async function openSession(): Promise<string> {
+  const supabase = await connect()
   const { data, error } = await supabase.auth.getSession()
   // A saved session that could not be refreshed (offline, say) is still this
   // guest's session. Stop here: signing in again would swap their board for an

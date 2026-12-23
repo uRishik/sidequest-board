@@ -136,12 +136,12 @@ test('a wrong address says so, and leads back', async ({ board, page }) => {
   await expect(board.button('Deal a sample board')).toBeEnabled()
 })
 
-test('the home page does not wait for the board to download', async ({ page }) => {
+test('the home page does not wait for the board or the database client to download', async ({ page }) => {
   let letGo = () => {}
   const held = new Promise<void>((resolve) => {
     letGo = resolve
   })
-  await page.route(/Workspace/, async (route) => {
+  await page.route(/Workspace|supabase-js/, async (route) => {
     await held
     await route.continue()
   })

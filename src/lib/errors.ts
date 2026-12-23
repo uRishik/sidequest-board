@@ -1,6 +1,5 @@
-import { isAuthRetryableFetchError } from '@supabase/supabase-js'
-
 interface ErrorLike {
+  name?: string
   code?: string
   message?: string
   status?: number
@@ -9,11 +8,15 @@ interface ErrorLike {
 const asErrorLike = (error: unknown): ErrorLike =>
   typeof error === 'object' && error !== null ? (error as ErrorLike) : {}
 
+/** How the browsers put it, for a request and for a part of the app that did not arrive. */
+const NO_ANSWER = /failed to fetch|networkerror|load failed|fetch failed|timed out|(importing|imported) (a )?module/i
+
 /** The request never got an answer, so trying again may work. */
 export function isConnectionError(error: unknown): boolean {
-  if (isAuthRetryableFetchError(error)) return true
-  const { message = '', status } = asErrorLike(error)
-  return status === 0 || /failed to fetch|networkerror|load failed|fetch failed|timed out/i.test(message)
+  const { name, message = '', status } = asErrorLike(error)
+  // Supabase's name for a sign-in or refresh that got no answer.
+  if (name === 'AuthRetryableFetchError') return true
+  return status === 0 || NO_ANSWER.test(message)
 }
 
 export const hasCode = (error: unknown, code: string) => asErrorLike(error).code === code

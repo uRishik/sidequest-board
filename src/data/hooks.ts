@@ -10,7 +10,7 @@ import {
 import { toast } from 'sonner'
 import { explain, isConnectionError } from '@/lib/errors'
 import type { PositionChange } from '@/lib/ordering'
-import { supabase } from '@/lib/supabase'
+import { connect } from '@/lib/supabase'
 import * as api from './api'
 import {
   oldestFirst,
@@ -352,14 +352,23 @@ export function useLiveBoard(userId: string | undefined) {
   useEffect(() => {
     if (!userId) return
     let missed = false
-    const channel = supabase
-      .channel(`board:${userId}`, { config: { private: true } })
-      .on('broadcast', { event: 'changed' }, ({ payload }) => refetchSoon(client, [payload.table as Table]))
-      .subscribe((status) => {
-        // The client reconnects by itself, but pings sent meanwhile are gone.
-        if (status === 'SUBSCRIBED' && missed) refetchSoon(client, ALL_TABLES)
-        missed = status !== 'SUBSCRIBED'
-      })
-    return () => void supabase.removeChannel(channel)
+    let left = false
+    let leave = () => {}
+    void connect().then((supabase) => {
+      if (left) return
+      const channel = supabase
+        .channel(`board:${userId}`, { config: { private: true } })
+        .on('broadcast', { event: 'changed' }, ({ payload }) => refetchSoon(client, [payload.table as Table]))
+        .subscribe((status) => {
+          // The client reconnects by itself, but pings sent meanwhile are gone.
+          if (status === 'SUBSCRIBED' && missed) refetchSoon(client, ALL_TABLES)
+          missed = status !== 'SUBSCRIBED'
+        })
+      leave = () => void supabase.removeChannel(channel)
+    })
+    return () => {
+      left = true
+      leave()
+    }
   }, [userId, client])
 }

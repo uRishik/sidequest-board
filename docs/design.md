@@ -105,9 +105,9 @@ again. Now `/` is always the home page and `/board` is always the board, and lin
 to a task from before that still open. Any other address gets a page that says so,
 with a real 404 status, and does not create a guest.
 
-**The board is a download of its own.** The home page appears without waiting for
-it, and it arrives in the background while someone is still reading. The main button
-unlocks when it is there, so pressing it never leads to a blank page.
+**The board and the database client are downloads of their own.** The home page
+appears without waiting for them, and they arrive while someone is still reading. The
+main button unlocks when they are there, so pressing it never leads to a blank page.
 
 **The tests run against a real database.** `supabase/local` answers the requests
 this app makes with a real Postgres and the project's own migrations. The browser

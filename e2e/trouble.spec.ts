@@ -98,3 +98,13 @@ test('another guest starts with nothing of mine', async ({ board, browser, baseU
   await expect(stranger.getByRole('button', { name: 'Deal a sample board' })).toBeEnabled()
   await expect(stranger.locator('[data-card]')).toHaveCount(0)
 })
+
+test('if part of the app does not arrive, it says so and trying again works', async ({ board, page }) => {
+  await page.route(/supabase-js/, (route) => route.abort())
+  await page.goto('/')
+  await expect(page.getByText('Your board could not be opened')).toBeVisible()
+  await expect(page.getByText('Check your internet connection')).toBeVisible()
+  await page.unroute(/supabase-js/)
+  await board.button('Try again').click()
+  await expect(board.button('Deal a sample board')).toBeEnabled()
+})

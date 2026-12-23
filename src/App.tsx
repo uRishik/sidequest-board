@@ -71,7 +71,8 @@ function Game() {
         <Trouble
           title="Your board could not be opened"
           detail={explain(session.error)}
-          onRetry={() => void session.refetch()}
+          // Some browsers remember that a part of the app failed to load until the page reloads.
+          onRetry={() => (loaded && 'failed' in loaded ? window.location.reload() : void session.refetch())}
           busy={session.isFetching}
         />
       </Frame>
