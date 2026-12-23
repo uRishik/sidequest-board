@@ -73,10 +73,17 @@ test('a server that never answers is reported, not waited for', async ({ board, 
 })
 
 test('a sign-in problem explains itself and recovers', async ({ board, page }) => {
-  await page.route('**/auth/v1/signup*', (route) => route.fulfill({
-    status: 422, headers: { 'access-control-allow-origin': '*' },
-    json: { code: 'anonymous_provider_disabled', error_code: 'anonymous_provider_disabled', msg: 'Anonymous sign-ins are disabled' },
-  }))
+  await page.route('**/auth/v1/signup*', (route) =>
+    route.fulfill({
+      status: 422,
+      headers: { 'access-control-allow-origin': '*' },
+      json: {
+        code: 'anonymous_provider_disabled',
+        error_code: 'anonymous_provider_disabled',
+        msg: 'Anonymous sign-ins are disabled',
+      },
+    }),
+  )
   await page.goto('/')
   await expect(page.getByRole('alert')).toContainText('Your board could not be opened')
   await board.repair()

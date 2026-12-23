@@ -92,7 +92,7 @@ project's address in the `Content-Security-Policy` line of
 
 | Command | Checks |
 | --- | --- |
-| `npm run check` | Types, lint, unit tests, and database tests that attack the schema as a second guest |
+| `npm run check` | Types, lint, formatting, unit tests, and database tests that attack the schema as a second guest |
 | `npm run test:e2e` | The app in Chrome: dragging, keyboard, undo, two tabs, lost connections, home page, phone layout, accessibility |
 | `npm run verify:rls` | Your live project, attacked with nothing but the public key |
 

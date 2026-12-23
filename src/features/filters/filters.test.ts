@@ -6,10 +6,22 @@ import { isFiltering, matches, NO_FILTERS, readFilters, UNASSIGNED, writeFilters
 const today = new Date(2026, 11, 21, 23, 30)
 
 const task = (over: Partial<Task> = {}): Task => ({
-  id: 't', title: 'Fix the save file', description: '', status: 'todo', priority: 'normal', due_date: null,
-  position: 'a0', created_at: '', updated_at: '', assigneeIds: ['maya'], labelIds: ['bug'], commentCount: 0, ...over,
+  id: 't',
+  title: 'Fix the save file',
+  description: '',
+  status: 'todo',
+  priority: 'normal',
+  due_date: null,
+  position: 'a0',
+  created_at: '',
+  updated_at: '',
+  assigneeIds: ['maya'],
+  labelIds: ['bug'],
+  commentCount: 0,
+  ...over,
 })
-const match = (filters: Partial<Filters>, over?: Partial<Task>) => matches(task(over), { ...NO_FILTERS, ...filters }, today)
+const match = (filters: Partial<Filters>, over?: Partial<Task>) =>
+  matches(task(over), { ...NO_FILTERS, ...filters }, today)
 
 describe('matches', () => {
   it('finds every search word in the title, in any order and case', () => {
@@ -50,7 +62,13 @@ describe('due dates', () => {
 
 describe('filters in the address bar', () => {
   it('survive a round trip', () => {
-    const filters: Filters = { query: 'save, file', priorities: ['high'], assignees: ['maya', UNASSIGNED], labels: ['bug'], due: 'soon' }
+    const filters: Filters = {
+      query: 'save, file',
+      priorities: ['high'],
+      assignees: ['maya', UNASSIGNED],
+      labels: ['bug'],
+      due: 'soon',
+    }
     const params = new URLSearchParams('task=1')
     writeFilters(params, filters)
     expect(readFilters(new URLSearchParams(params.toString()))).toEqual(filters)

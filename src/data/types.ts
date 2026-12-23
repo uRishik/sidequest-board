@@ -34,9 +34,7 @@ export interface Task {
 }
 
 /** The columns of a task a guest is allowed to change. */
-export type TaskPatch = Partial<
-  Pick<Task, 'title' | 'description' | 'status' | 'priority' | 'due_date' | 'position'>
->
+export type TaskPatch = Partial<Pick<Task, 'title' | 'description' | 'status' | 'priority' | 'due_date' | 'position'>>
 
 export type NewTask = Pick<
   Task,

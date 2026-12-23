@@ -13,7 +13,9 @@ const BAR = {
 
 /** public/theme.js sets the starting theme before the first paint. */
 export function useTheme(screen: keyof typeof BAR) {
-  const [theme, setTheme] = useState<Theme>(() => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'))
+  const [theme, setTheme] = useState<Theme>(() =>
+    document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+  )
 
   useEffect(() => {
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', BAR[screen][theme])

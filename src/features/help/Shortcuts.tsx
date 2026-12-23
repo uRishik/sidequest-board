@@ -18,14 +18,25 @@ export function Shortcuts() {
     <Dialog.Portal>
       <Dialog.Overlay className="overlay-in fixed inset-0 z-30 bg-(--scrim)" />
       <div className="pointer-events-none fixed inset-0 z-40 grid place-items-center p-4">
-        <Dialog.Content aria-describedby={undefined} onOpenAutoFocus={focusDialog} className="dialog-in pointer-events-auto max-h-full w-full max-w-sm overflow-y-auto rounded-2xl bg-card pb-3 shadow-[0_24px_56px_-12px_var(--lift)] outline-none">
+        <Dialog.Content
+          aria-describedby={undefined}
+          onOpenAutoFocus={focusDialog}
+          className="dialog-in pointer-events-auto max-h-full w-full max-w-sm overflow-y-auto rounded-2xl bg-card pb-3 shadow-[0_24px_56px_-12px_var(--lift)] outline-none"
+        >
           <WindowHead paper="green" title="Keyboard shortcuts" />
           <dl className="px-5 pt-1">
             {SHORTCUTS.map(([does, keys]) => (
-              <div key={does} className="flex items-center justify-between gap-4 border-b border-line py-2.5 last:border-0">
+              <div
+                key={does}
+                className="flex items-center justify-between gap-4 border-b border-line py-2.5 last:border-0"
+              >
                 <dt>{does}</dt>
                 <dd className="flex shrink-0 gap-1">
-                  {keys.map((key) => <kbd key={key} className="rounded-md bg-field px-2 py-0.5 font-sans text-sm font-medium text-ink-2">{key}</kbd>)}
+                  {keys.map((key) => (
+                    <kbd key={key} className="rounded-md bg-field px-2 py-0.5 font-sans text-sm font-medium text-ink-2">
+                      {key}
+                    </kbd>
+                  ))}
                 </dd>
               </div>
             ))}

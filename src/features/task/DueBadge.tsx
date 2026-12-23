@@ -18,7 +18,13 @@ export function DueBadge({ task }: { task: Pick<Task, 'due_date' | 'status'> }) 
   if (!urgency) return null
   const { tone, icon: Icon, className } = LOOKS[urgency]
   return (
-    <span data-tone={tone} className={clsx('inline-flex shrink-0 items-center gap-1 rounded-[5px] py-0.5 text-xs font-medium whitespace-nowrap', className)}>
+    <span
+      data-tone={tone}
+      className={clsx(
+        'inline-flex shrink-0 items-center gap-1 rounded-[5px] py-0.5 text-xs font-medium whitespace-nowrap',
+        className,
+      )}
+    >
       <Icon size={13} strokeWidth={2.25} aria-hidden />
       {dueText(task, today)}
     </span>

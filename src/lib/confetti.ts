@@ -24,15 +24,21 @@ export function confetti(from: Element | null | undefined): void {
   })
   document.body.append(layer)
 
-  const landings = flights.map(({ piece, drift, height, turn }) =>
-    piece.animate(
-      [
-        { transform: 'none', opacity: 1, easing: 'cubic-bezier(0.1, 0.8, 0.4, 1)' },
-        { transform: `translate(${drift * 0.7}px, ${-height}px) rotate(${turn * 0.5}deg)`, opacity: 1, offset: 0.4, easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)' },
-        { transform: `translate(${drift}px, ${120 - height * 0.2}px) rotate(${turn}deg)`, opacity: 0 },
-      ],
-      { duration: 900 + Math.random() * 350, fill: 'forwards' },
-    ).finished,
+  const landings = flights.map(
+    ({ piece, drift, height, turn }) =>
+      piece.animate(
+        [
+          { transform: 'none', opacity: 1, easing: 'cubic-bezier(0.1, 0.8, 0.4, 1)' },
+          {
+            transform: `translate(${drift * 0.7}px, ${-height}px) rotate(${turn * 0.5}deg)`,
+            opacity: 1,
+            offset: 0.4,
+            easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)',
+          },
+          { transform: `translate(${drift}px, ${120 - height * 0.2}px) rotate(${turn}deg)`, opacity: 0 },
+        ],
+        { duration: 900 + Math.random() * 350, fill: 'forwards' },
+      ).finished,
   )
   void Promise.allSettled(landings).then(() => layer.remove())
 }

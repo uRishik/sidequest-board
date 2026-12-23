@@ -63,7 +63,9 @@ export function HeldTile({ children }: { children: ReactNode }) {
   // a tilted box measures larger and the tile would miss its slot.
   return (
     <div>
-      <div ref={ref} className="tile tile-held">{children}</div>
+      <div ref={ref} className="tile tile-held">
+        {children}
+      </div>
     </div>
   )
 }

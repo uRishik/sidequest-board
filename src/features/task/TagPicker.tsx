@@ -62,11 +62,19 @@ export function NewTagForm({ table, onCreated }: { table: TagTable; onCreated?: 
           aria-invalid={problem !== ''}
           className="h-9 min-w-0 flex-1 rounded-lg bg-field px-2.5 max-sm:text-[16px]"
         />
-        <button type="submit" aria-label={words.add} className="grid size-9 shrink-0 place-items-center rounded-lg bg-ink text-table hover:opacity-85">
+        <button
+          type="submit"
+          aria-label={words.add}
+          className="grid size-9 shrink-0 place-items-center rounded-lg bg-ink text-table hover:opacity-85"
+        >
           <Plus size={17} strokeWidth={2.5} />
         </button>
       </div>
-      {problem && <p role="alert" data-tone="red" className="px-1 pt-1.5 text-xs text-tone-text">{problem}</p>}
+      {problem && (
+        <p role="alert" data-tone="red" className="px-1 pt-1.5 text-xs text-tone-text">
+          {problem}
+        </p>
+      )}
     </form>
   )
 }
@@ -84,7 +92,12 @@ export function TagPicker({ table, selected, onToggle }: TagPickerProps) {
       {tags.length === 0 && <p className="px-2 py-2 text-sm text-ink-3">{TAG_WORDS[table].empty}</p>}
       <div className="max-h-56 overflow-y-auto">
         {tags.map((tag) => (
-          <Option key={tag.id} multiple selected={selected.includes(tag.id)} onSelect={() => onToggle(tag.id, !selected.includes(tag.id))}>
+          <Option
+            key={tag.id}
+            multiple
+            selected={selected.includes(tag.id)}
+            onSelect={() => onToggle(tag.id, !selected.includes(tag.id))}
+          >
             <TagView table={table} tag={tag} />
           </Option>
         ))}

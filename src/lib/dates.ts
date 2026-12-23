@@ -1,4 +1,12 @@
-import { addDays, differenceInCalendarDays, format, formatDistanceStrict, isSameYear, nextMonday, parseISO } from 'date-fns'
+import {
+  addDays,
+  differenceInCalendarDays,
+  format,
+  formatDistanceStrict,
+  isSameYear,
+  nextMonday,
+  parseISO,
+} from 'date-fns'
 import type { Task } from '@/data/types'
 
 /** How pressing a due date is. Finished tasks are never pressing. */

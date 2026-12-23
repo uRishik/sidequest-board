@@ -76,8 +76,15 @@ try {
     await alice.client.from('members').insert({ id: member, name: 'Alice’s teammate', color: 'blue' }),
     await alice.client.from('labels').insert({ id: label, name: 'Private', color: 'red' }),
     await alice.client.rpc('create_task', {
-      p_id: task, p_title: 'Alice’s secret', p_description: '', p_status: 'todo', p_priority: 'normal',
-      p_due_date: null, p_position: 'a0', p_assignee_ids: [member], p_label_ids: [label],
+      p_id: task,
+      p_title: 'Alice’s secret',
+      p_description: '',
+      p_status: 'todo',
+      p_priority: 'normal',
+      p_due_date: null,
+      p_position: 'a0',
+      p_assignee_ids: [member],
+      p_label_ids: [label],
     }),
     await alice.client.from('comments').insert({ id: note, task_id: task, body: 'For my eyes only' }),
     await alice.client.from('tasks').update({ status: 'in_progress' }).eq('id', task),
@@ -85,8 +92,16 @@ try {
   const setupError = setup.find((r) => r.error)?.error
   check('A guest can use their own board', !setupError, setupError)
 
-  const log = await alice.client.from('activity').select('kind, old_value, new_value').eq('task_id', task).eq('kind', 'status')
-  check('Moving a task is logged by the database', log.data?.length === 1 && log.data[0].new_value === 'in_progress', log)
+  const log = await alice.client
+    .from('activity')
+    .select('kind, old_value, new_value')
+    .eq('task_id', task)
+    .eq('kind', 'status')
+  check(
+    'Moving a task is logged by the database',
+    log.data?.length === 1 && log.data[0].new_value === 'in_progress',
+    log,
+  )
 
   for (const table of TABLES) {
     const seen = await mallory.client.from(table).select('*')
@@ -108,7 +123,11 @@ try {
   const moves = [{ id: task, status: 'done', position: 'a5' }]
   await mallory.client.rpc('move_tasks', { p_moves: moves })
   const place = await alice.client.from('tasks').select('status, position').eq('id', task)
-  check('Another guest cannot move the task', place.data?.[0]?.status === 'in_progress' && place.data[0].position === 'a0', place)
+  check(
+    'Another guest cannot move the task',
+    place.data?.[0]?.status === 'in_progress' && place.data[0].position === 'a0',
+    place,
+  )
   const shove = await stranger.rpc('move_tasks', { p_moves: moves })
   check('Without a session, moving is refused', shove.error?.code === NOT_ALLOWED, shove)
 
@@ -117,7 +136,9 @@ try {
   const link = await mallory.client.from('task_labels').insert({ task_id: task, label_id: label })
   check('Another guest cannot link to the task', Boolean(link.error), link)
 
-  const forged = await mallory.client.from('tasks').insert({ id: randomUUID(), title: 'Planted', position: 'a0', user_id: alice.id })
+  const forged = await mallory.client
+    .from('tasks')
+    .insert({ id: randomUUID(), title: 'Planted', position: 'a0', user_id: alice.id })
   check('A task cannot be created in someone else’s name', forged.error?.code === NOT_ALLOWED, forged)
   const given = await alice.client.from('tasks').update({ user_id: mallory.id }).eq('id', task)
   check('A task cannot be handed to another owner', given.error?.code === NOT_ALLOWED, given)
@@ -128,7 +149,11 @@ try {
   check('Another guest cannot listen to the board', spying.refused, spying)
 
   const intact = await alice.client.from('tasks').select('title, status').eq('id', task)
-  check('The task is unchanged after all of this', intact.data?.[0]?.title === 'Alice’s secret' && intact.data[0].status === 'in_progress', intact)
+  check(
+    'The task is unchanged after all of this',
+    intact.data?.[0]?.title === 'Alice’s secret' && intact.data[0].status === 'in_progress',
+    intact,
+  )
 
   await alice.client.from('tasks').update({ deleted_at: 'now' }).eq('id', task)
   await alice.client.from('tasks').update({ deleted_at: null }).eq('id', task)

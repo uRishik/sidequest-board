@@ -11,5 +11,8 @@ export function focusDialog(event: Event): void {
 export function isTyping(event: KeyboardEvent): boolean {
   if (event.metaKey || event.ctrlKey || event.altKey) return true
   const target = event.target as HTMLElement
-  return target.matches('input, textarea, select, [contenteditable]') || document.querySelector('[role=dialog], [role=alertdialog]') !== null
+  return (
+    target.matches('input, textarea, select, [contenteditable]') ||
+    document.querySelector('[role=dialog], [role=alertdialog]') !== null
+  )
 }

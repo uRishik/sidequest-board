@@ -15,9 +15,18 @@ export class BoardPage {
       change(request)
       this.lastChange = Date.now()
     }
-    page.on('request', track((r) => this.open.add(r)))
-    page.on('requestfinished', track((r) => this.open.delete(r)))
-    page.on('requestfailed', track((r) => this.open.delete(r)))
+    page.on(
+      'request',
+      track((r) => this.open.add(r)),
+    )
+    page.on(
+      'requestfinished',
+      track((r) => this.open.delete(r)),
+    )
+    page.on(
+      'requestfailed',
+      track((r) => this.open.delete(r)),
+    )
   }
 
   card = (title: string) => this.page.locator('[data-card]', { hasText: title }).first()
@@ -64,7 +73,11 @@ export class BoardPage {
       if (route.request().method() === 'GET') return route.continue()
       if (how === 'cut off') return route.abort('connectionfailed')
       await this.page.waitForTimeout(500) // long enough to see the change first
-      return route.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*' }, json: { code: 'XX000', message: 'boom' } })
+      return route.fulfill({
+        status: 500,
+        headers: { 'access-control-allow-origin': '*' },
+        json: { code: 'XX000', message: 'boom' },
+      })
     })
   }
 

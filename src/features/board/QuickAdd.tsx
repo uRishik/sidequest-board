@@ -83,7 +83,9 @@ export function QuickAdd({ status, open, onOpenChange, onAdd, onDetails }: Quick
         className="block field-sizing-content max-h-32 w-full bg-transparent px-0.5 text-md font-medium outline-none max-sm:text-[16px]"
       />
       <div className="mt-2 flex items-center gap-1">
-        <Button type="submit" variant="primary" className="h-8 px-3" onMouseDown={keepFocus}>Add</Button>
+        <Button type="submit" variant="primary" className="h-8 px-3" onMouseDown={keepFocus}>
+          Add
+        </Button>
         <Button
           variant="ghost"
           className="h-8 px-2.5"

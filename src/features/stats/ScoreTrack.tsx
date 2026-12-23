@@ -18,13 +18,19 @@ interface ScoreTrackProps {
  */
 export function ScoreTrack({ tasks, overdueOnly, onToggleOverdue }: ScoreTrackProps) {
   const today = useToday()
-  const order = STATUSES.toReversed().map((status) => ({ status, count: tasks.filter((t) => t.status === status).length }))
+  const order = STATUSES.toReversed().map((status) => ({
+    status,
+    count: tasks.filter((t) => t.status === status).length,
+  }))
   const done = order[0]!.count
   const overdue = tasks.filter((t) => urgencyOf(t, today) === 'overdue').length
 
-  const spaces = tasks.length > MAX_SPACES
-    ? order.filter((o) => o.count > 0).map((o) => ({ key: o.status, status: o.status, grow: o.count }))
-    : order.flatMap((o) => Array.from({ length: o.count }, () => o.status)).map((status, i) => ({ key: String(i), status, grow: 1 }))
+  const spaces =
+    tasks.length > MAX_SPACES
+      ? order.filter((o) => o.count > 0).map((o) => ({ key: o.status, status: o.status, grow: o.count }))
+      : order
+          .flatMap((o) => Array.from({ length: o.count }, () => o.status))
+          .map((status, i) => ({ key: String(i), status, grow: 1 }))
 
   return (
     <div className="flex min-w-0 flex-1 items-center gap-x-5 max-md:gap-x-3">
@@ -39,17 +45,29 @@ export function ScoreTrack({ tasks, overdueOnly, onToggleOverdue }: ScoreTrackPr
         ))}
       </div>
       <p className="flex items-center gap-4 whitespace-nowrap text-ink-2 max-md:gap-3 max-md:text-sm">
-        <span><Count>{done}</Count> of <Count>{tasks.length}</Count> done</span>
+        <span>
+          <Count>{done}</Count> of <Count>{tasks.length}</Count> done
+        </span>
         {overdue > 0 || overdueOnly ? (
-          <button type="button" aria-pressed={overdueOnly} onClick={onToggleOverdue} data-tone="red" className="rounded-md bg-tone-soft px-2 py-0.5 text-tone-text aria-pressed:bg-tone aria-pressed:text-[#fff]">
+          <button
+            type="button"
+            aria-pressed={overdueOnly}
+            onClick={onToggleOverdue}
+            data-tone="red"
+            className="rounded-md bg-tone-soft px-2 py-0.5 text-tone-text aria-pressed:bg-tone aria-pressed:text-[#fff]"
+          >
             <span className="font-semibold tabular-nums">{overdue}</span> overdue
           </button>
         ) : (
-          <span className="max-md:sr-only"><Count>{0}</Count> overdue</span>
+          <span className="max-md:sr-only">
+            <Count>{0}</Count> overdue
+          </span>
         )}
       </p>
     </div>
   )
 }
 
-const Count = ({ children }: { children: number }) => <span className="font-semibold text-ink tabular-nums">{children}</span>
+const Count = ({ children }: { children: number }) => (
+  <span className="font-semibold text-ink tabular-nums">{children}</span>
+)

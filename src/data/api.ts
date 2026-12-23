@@ -63,7 +63,11 @@ export async function moveTasks(moves: (PositionChange & { status?: Status })[])
 /** Deleting only hides a row, which is what makes undo possible. */
 export async function setDeleted(table: 'tasks' | 'comments', id: string, deleted: boolean): Promise<void> {
   // The database replaces this time with its own.
-  await supabase.from(table).update({ deleted_at: deleted ? new Date().toISOString() : null }).eq('id', id).throwOnError()
+  await supabase
+    .from(table)
+    .update({ deleted_at: deleted ? new Date().toISOString() : null })
+    .eq('id', id)
+    .throwOnError()
 }
 
 /** Members and labels are the same shape, so one set of calls serves both. */
@@ -91,7 +95,11 @@ export async function createTag(table: TagTable, tag: Pick<Tag, 'id' | 'name' | 
   if (error && !(hasCode(error, '23505') && error.message.includes('_pkey'))) throw error
 }
 
-export async function updateTag(table: TagTable, id: string, patch: Partial<Pick<Tag, 'name' | 'color'>>): Promise<void> {
+export async function updateTag(
+  table: TagTable,
+  id: string,
+  patch: Partial<Pick<Tag, 'name' | 'color'>>,
+): Promise<void> {
   await supabase.from(table).update(patch).eq('id', id).throwOnError()
 }
 
@@ -133,12 +141,24 @@ export async function createBoard({ members, labels, tasks, comments }: SampleBo
   await Promise.all([
     supabase.from('members').insert(members.map(plain)).throwOnError(),
     supabase.from('labels').insert(labels.map(plain)).throwOnError(),
-    supabase.from('tasks').insert(tasks.map(({ assigneeIds: _a, labelIds: _l, ...task }) => task)).throwOnError(),
+    supabase
+      .from('tasks')
+      .insert(tasks.map(({ assigneeIds: _a, labelIds: _l, ...task }) => task))
+      .throwOnError(),
   ])
   await Promise.all([
-    supabase.from('task_assignees').insert(tasks.flatMap((t) => t.assigneeIds.map((id) => ({ task_id: t.id, member_id: id })))).throwOnError(),
-    supabase.from('task_labels').insert(tasks.flatMap((t) => t.labelIds.map((id) => ({ task_id: t.id, label_id: id })))).throwOnError(),
-    supabase.from('comments').insert(comments.map(({ id, task_id, body }) => ({ id, task_id, body }))).throwOnError(),
+    supabase
+      .from('task_assignees')
+      .insert(tasks.flatMap((t) => t.assigneeIds.map((id) => ({ task_id: t.id, member_id: id }))))
+      .throwOnError(),
+    supabase
+      .from('task_labels')
+      .insert(tasks.flatMap((t) => t.labelIds.map((id) => ({ task_id: t.id, label_id: id }))))
+      .throwOnError(),
+    supabase
+      .from('comments')
+      .insert(comments.map(({ id, task_id, body }) => ({ id, task_id, body })))
+      .throwOnError(),
   ])
 }
 

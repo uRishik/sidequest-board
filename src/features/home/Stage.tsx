@@ -20,7 +20,11 @@ export function Stage({ paper, className, children }: StageProps) {
 
   return (
     <div data-paper={paper} className={clsx('stage', className)}>
-      <div aria-hidden className="sheets">{sheets.map((sheet) => <i key={sheet.n} data-paper={sheet.paper} data-first={sheet.n === 0} />)}</div>
+      <div aria-hidden className="sheets">
+        {sheets.map((sheet) => (
+          <i key={sheet.n} data-paper={sheet.paper} data-first={sheet.n === 0} />
+        ))}
+      </div>
       {children}
     </div>
   )

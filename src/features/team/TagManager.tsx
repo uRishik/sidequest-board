@@ -47,45 +47,52 @@ export function TagManager({ table, tasks }: { table: TagTable; tasks: Task[] })
     <Dialog.Portal>
       <Dialog.Overlay className="overlay-in fixed inset-0 z-30 bg-(--scrim)" />
       <div className="pointer-events-none fixed inset-0 z-40 flex items-end justify-center sm:items-start sm:p-4 sm:pt-[14vh]">
-        <Dialog.Content onOpenAutoFocus={focusDialog} className="dialog-in pointer-events-auto flex max-h-[80dvh] w-full flex-col overflow-clip rounded-t-2xl bg-card shadow-[0_24px_56px_-12px_var(--lift)] outline-none sm:max-w-md sm:rounded-2xl">
+        <Dialog.Content
+          onOpenAutoFocus={focusDialog}
+          className="dialog-in pointer-events-auto flex max-h-[80dvh] w-full flex-col overflow-clip rounded-t-2xl bg-card shadow-[0_24px_56px_-12px_var(--lift)] outline-none sm:max-w-md sm:rounded-2xl"
+        >
           <WindowHead paper={words.paper} title={words.title} />
           <Dialog.Description className="px-5 pt-4 text-ink-2">{words.about}</Dialog.Description>
 
           <ul className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
             {tags.length === 0 && <li className="px-2 py-3 text-ink-3">{TAG_WORDS[table].empty}</li>}
-            {tags.map((tag) => confirming === tag.id ? (
-              <li key={tag.id} className="flex items-center gap-2 rounded-xl bg-field px-2 py-1">
-                {table === 'members' && <Portrait color={tag.color} mood="surprised" />}
-                <p className="min-w-0 flex-1 wrap-anywhere">
-                  {table === 'members' ? 'Remove' : 'Delete'} {tag.name} from {countTasks(uses(tag.id))}?
-                </p>
-                <Button ref={focusOnMount} variant="ghost" className="h-8 px-2.5" onClick={() => setConfirming(null)}>Keep</Button>
-                <Button variant="danger" className="h-8 px-2.5" onClick={() => remove(tag.id)}>
-                  {table === 'members' ? 'Remove' : 'Delete'}
-                </Button>
-              </li>
-            ) : (
-              <li key={tag.id} className="flex items-center gap-2 rounded-lg px-2 py-1">
-                <ColorMenu table={table} tag={tag} onPick={(color) => update({ id: tag.id, patch: { color } })} />
-                <EditableText
-                  value={tag.name}
-                  onCommit={(name) => update({ id: tag.id, patch: { name } })}
-                  required
-                  singleLine
-                  maxLength={table === 'members' ? 60 : 30}
-                  aria-label={`Name of ${tag.name}`}
-                  className="min-w-0 flex-1 rounded-md px-2 py-1.5 hover:bg-field focus:bg-field max-sm:text-[16px]"
-                />
-                <span className="text-sm text-ink-3 tabular-nums">{countTasks(uses(tag.id))}</span>
-                <IconButton
-                  label={words.remove(tag.name)}
-                  // Ask first only when tasks would lose something.
-                  onClick={() => (uses(tag.id) > 0 ? setConfirming(tag.id) : remove(tag.id))}
-                >
-                  <Trash2 size={16} />
-                </IconButton>
-              </li>
-            ))}
+            {tags.map((tag) =>
+              confirming === tag.id ? (
+                <li key={tag.id} className="flex items-center gap-2 rounded-xl bg-field px-2 py-1">
+                  {table === 'members' && <Portrait color={tag.color} mood="surprised" />}
+                  <p className="min-w-0 flex-1 wrap-anywhere">
+                    {table === 'members' ? 'Remove' : 'Delete'} {tag.name} from {countTasks(uses(tag.id))}?
+                  </p>
+                  <Button ref={focusOnMount} variant="ghost" className="h-8 px-2.5" onClick={() => setConfirming(null)}>
+                    Keep
+                  </Button>
+                  <Button variant="danger" className="h-8 px-2.5" onClick={() => remove(tag.id)}>
+                    {table === 'members' ? 'Remove' : 'Delete'}
+                  </Button>
+                </li>
+              ) : (
+                <li key={tag.id} className="flex items-center gap-2 rounded-lg px-2 py-1">
+                  <ColorMenu table={table} tag={tag} onPick={(color) => update({ id: tag.id, patch: { color } })} />
+                  <EditableText
+                    value={tag.name}
+                    onCommit={(name) => update({ id: tag.id, patch: { name } })}
+                    required
+                    singleLine
+                    maxLength={table === 'members' ? 60 : 30}
+                    aria-label={`Name of ${tag.name}`}
+                    className="min-w-0 flex-1 rounded-md px-2 py-1.5 hover:bg-field focus:bg-field max-sm:text-[16px]"
+                  />
+                  <span className="text-sm text-ink-3 tabular-nums">{countTasks(uses(tag.id))}</span>
+                  <IconButton
+                    label={words.remove(tag.name)}
+                    // Ask first only when tasks would lose something.
+                    onClick={() => (uses(tag.id) > 0 ? setConfirming(tag.id) : remove(tag.id))}
+                  >
+                    <Trash2 size={16} />
+                  </IconButton>
+                </li>
+              ),
+            )}
           </ul>
 
           <div className="border-t border-line px-5 pt-4 pb-5">
@@ -108,7 +115,11 @@ function ColorMenu({ table, tag, onPick }: { table: TagTable; tag: Tag; onPick: 
           aria-label={table === 'members' ? `Change the color of ${tag.name}` : `Aa, change the color of ${tag.name}`}
           className="grid min-h-8 min-w-8 place-items-center rounded-full"
         >
-          {table === 'members' ? <Portrait color={tag.color} mood="awake" /> : <LabelChip label={{ ...tag, name: 'Aa' }} />}
+          {table === 'members' ? (
+            <Portrait color={tag.color} mood="awake" />
+          ) : (
+            <LabelChip label={{ ...tag, name: 'Aa' }} />
+          )}
         </button>
       }
     >

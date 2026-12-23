@@ -20,16 +20,21 @@ export const TaskCard = memo(function TaskCard({ task, members, labels }: TaskCa
   const assignees = members.filter((m) => task.assigneeIds.includes(m.id))
   const chips = labels.filter((l) => task.labelIds.includes(l.id))
   const done = task.status === 'done'
-  const hasDetails = task.priority !== 'normal' || task.due_date || task.description || task.commentCount > 0 || assignees.length > 0
+  const hasDetails =
+    task.priority !== 'normal' || task.due_date || task.description || task.commentCount > 0 || assignees.length > 0
 
   return (
     <span className="flex flex-col gap-2 p-3 text-left">
       {chips.length > 0 && (
         <span className="flex flex-wrap gap-1">
-          {chips.map((label) => <LabelChip key={label.id} label={label} />)}
+          {chips.map((label) => (
+            <LabelChip key={label.id} label={label} />
+          ))}
         </span>
       )}
-      <span className={clsx('line-clamp-3 text-md font-medium wrap-break-word', done && 'text-ink-3')}>{task.title}</span>
+      <span className={clsx('line-clamp-3 text-md font-medium wrap-break-word', done && 'text-ink-3')}>
+        {task.title}
+      </span>
       {hasDetails && (
         <span className="flex min-h-6 flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-ink-3">
           {task.priority !== 'normal' && (
@@ -52,7 +57,11 @@ export const TaskCard = memo(function TaskCard({ task, members, labels }: TaskCa
               <span className="sr-only">{task.commentCount === 1 ? 'comment' : 'comments'}</span>
             </span>
           )}
-          {assignees.length > 0 && <span className="ml-auto"><TokenStack members={assignees} /></span>}
+          {assignees.length > 0 && (
+            <span className="ml-auto">
+              <TokenStack members={assignees} />
+            </span>
+          )}
         </span>
       )}
     </span>

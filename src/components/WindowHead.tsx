@@ -10,7 +10,11 @@ export function WindowHead({ paper, title, children }: { paper: Paper; title?: s
     <header data-paper={paper} className="window-head">
       {title && <Dialog.Title className="poster-type mr-auto text-xl">{title}</Dialog.Title>}
       {children}
-      <Dialog.Close asChild><IconButton label="Close"><X size={20} strokeWidth={2.4} /></IconButton></Dialog.Close>
+      <Dialog.Close asChild>
+        <IconButton label="Close">
+          <X size={20} strokeWidth={2.4} />
+        </IconButton>
+      </Dialog.Close>
     </header>
   )
 }

@@ -57,12 +57,12 @@ describe('guest isolation', () => {
   })
 
   it('cannot create a task for someone else or give one away', async () => {
-    await expect(
-      db.as(GUEST_A, `insert into tasks (title, user_id) values ('x', $1)`, [GUEST_B]),
-    ).rejects.toThrow(/permission denied/)
-    await expect(
-      db.as(GUEST_A, `update tasks set user_id = $1 where id = $2`, [GUEST_B, TASK_A]),
-    ).rejects.toThrow(/permission denied/)
+    await expect(db.as(GUEST_A, `insert into tasks (title, user_id) values ('x', $1)`, [GUEST_B])).rejects.toThrow(
+      /permission denied/,
+    )
+    await expect(db.as(GUEST_A, `update tasks set user_id = $1 where id = $2`, [GUEST_B, TASK_A])).rejects.toThrow(
+      /permission denied/,
+    )
   })
 
   it("cannot attach anything to, or borrow anything from, another guest's board", async () => {
@@ -87,7 +87,10 @@ describe('guest isolation', () => {
   it('lets a guest listen only to their own live channel', async () => {
     const listen = (guest: string, topic: string) =>
       db.admin.transaction(async (tx) => {
-        await tx.query(`select set_config('request.jwt.claim.sub', $1, true), set_config('realtime.topic', $2, true)`, [guest, topic])
+        await tx.query(`select set_config('request.jwt.claim.sub', $1, true), set_config('realtime.topic', $2, true)`, [
+          guest,
+          topic,
+        ])
         await tx.exec('set local role authenticated')
         return (await tx.query('select 1 from realtime.messages limit 1')).rows.length
       })
@@ -158,7 +161,9 @@ describe('undo', () => {
   it('brings a deleted task back with everything attached to it', async () => {
     await db.as(GUEST_A, `insert into task_labels (task_id, label_id) values ($1, $2)`, [TASK_A, LABEL_A])
     await remove('tasks', TASK_A)
-    const [hidden] = (await db.as<{ recent: boolean }>(GUEST_A, `select deleted_at > now() - interval '1 minute' as recent from tasks`)).rows
+    const [hidden] = (
+      await db.as<{ recent: boolean }>(GUEST_A, `select deleted_at > now() - interval '1 minute' as recent from tasks`)
+    ).rows
     expect(hidden).toEqual({ recent: true }) // the server's clock, not the browser's
 
     await db.as(GUEST_A, `update tasks set deleted_at = null where id = $1`, [TASK_A])
@@ -191,16 +196,28 @@ describe('undo', () => {
 describe('moving', () => {
   it('moves several cards in one step and only the guest’s own', async () => {
     await db.as(GUEST_A, `insert into tasks (id, title) values ($1, 'Second')`, [uuid(4)])
-    await db.as(GUEST_A, `select move_tasks($1)`, [JSON.stringify([
-      { id: TASK_A, status: 'done', position: 'a1' }, { id: uuid(4), position: 'a2' }, { id: TASK_B, status: 'done', position: 'a3' },
-    ])])
+    await db.as(GUEST_A, `select move_tasks($1)`, [
+      JSON.stringify([
+        { id: TASK_A, status: 'done', position: 'a1' },
+        { id: uuid(4), position: 'a2' },
+        { id: TASK_B, status: 'done', position: 'a3' },
+      ]),
+    ])
     const mine = await db.as(GUEST_A, `select status, position from tasks order by position`)
-    expect(mine.rows).toEqual([{ status: 'done', position: 'a1' }, { status: 'todo', position: 'a2' }])
-    expect((await db.as(GUEST_B, `select status, position from tasks`)).rows).toEqual([{ status: 'todo', position: 'a0' }])
+    expect(mine.rows).toEqual([
+      { status: 'done', position: 'a1' },
+      { status: 'todo', position: 'a2' },
+    ])
+    expect((await db.as(GUEST_B, `select status, position from tasks`)).rows).toEqual([
+      { status: 'todo', position: 'a0' },
+    ])
   })
 
   it('changes nothing when one of the moves is invalid', async () => {
-    const moves = [{ id: TASK_A, status: 'done', position: 'a1' }, { id: uuid(4), status: 'nowhere', position: 'a2' }]
+    const moves = [
+      { id: TASK_A, status: 'done', position: 'a1' },
+      { id: uuid(4), status: 'nowhere', position: 'a2' },
+    ]
     await db.as(GUEST_A, `insert into tasks (id, title) values ($1, 'Second')`, [uuid(4)])
     await expect(db.as(GUEST_A, `select move_tasks($1)`, [JSON.stringify(moves)])).rejects.toThrow(/check constraint/)
     expect((await db.as(GUEST_A, `select distinct status from tasks`)).rows).toEqual([{ status: 'todo' }])
@@ -214,12 +231,19 @@ describe('limits', () => {
     await db.as(GUEST_A, fill, [999])
     await expect(db.as(GUEST_A, fill, [1])).rejects.toThrow(/holds up to 1000 tasks/)
     await db.as(GUEST_B, fill, [1])
-    await expect(db.as(GUEST_A, `insert into labels (name, color) select 'L' || n, 'red' from generate_series(1, 100) n`)).rejects.toThrow(/up to 100 labels/)
+    await expect(
+      db.as(GUEST_A, `insert into labels (name, color) select 'L' || n, 'red' from generate_series(1, 100) n`),
+    ).rejects.toThrow(/up to 100 labels/)
   })
 
   it('keeps the newest 100 history entries of a task', async () => {
-    for (let n = 1; n <= 105; n++) await db.as(GUEST_A, `update tasks set title = $1 where id = $2`, [`Title ${n}`, TASK_A])
-    const log = await db.as<{ new_value: string }>(GUEST_A, `select new_value from activity where task_id = $1 order by id`, [TASK_A])
+    for (let n = 1; n <= 105; n++)
+      await db.as(GUEST_A, `update tasks set title = $1 where id = $2`, [`Title ${n}`, TASK_A])
+    const log = await db.as<{ new_value: string }>(
+      GUEST_A,
+      `select new_value from activity where task_id = $1 order by id`,
+      [TASK_A],
+    )
     expect(log.rows).toHaveLength(100)
     expect(log.rows.at(-1)!.new_value).toBe('Title 105')
   })
@@ -239,7 +263,9 @@ describe('data rules', () => {
   it('create_task saves the task, assignees and labels together or not at all', async () => {
     const create = (id: string, label: string) =>
       db.as(GUEST_A, `select create_task(p_id => $1, p_title => 'New', p_assignee_ids => $2, p_label_ids => $3)`, [
-        id, [MEMBER_A], [label],
+        id,
+        [MEMBER_A],
+        [label],
       ])
 
     await create(uuid(50), LABEL_A)
@@ -255,7 +281,8 @@ describe('data rules', () => {
     await db.as(GUEST_A, `insert into task_assignees (task_id, member_id) values ($1, $2)`, [TASK_A, MEMBER_A])
     await db.as(GUEST_A, `delete from tasks where id = $1`, [TASK_A])
     const orphans = await db.admin.query(
-      `select 1 from comments where task_id = $1 union all select 1 from activity where task_id = $1`, [TASK_A],
+      `select 1 from comments where task_id = $1 union all select 1 from activity where task_id = $1`,
+      [TASK_A],
     )
     expect(orphans.rows).toHaveLength(0)
 

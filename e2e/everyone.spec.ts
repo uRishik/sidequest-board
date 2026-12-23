@@ -15,11 +15,16 @@ for (const colorScheme of ['light', 'dark'] as const) {
     const check = async (page: Page, screen: string) => {
       await page.waitForTimeout(400) // colours are only final once animations end
       const { violations } = await new AxeBuilder({ page }).options(WCAG).analyze()
-      expect(violations.map((v) => `${v.id}: ${v.nodes[0]!.html}`), screen).toEqual([])
+      expect(
+        violations.map((v) => `${v.id}: ${v.nodes[0]!.html}`),
+        screen,
+      ).toEqual([])
     }
 
     test('on the home page, whatever the die says', async ({ board, page }) => {
-      await page.addInitScript(() => { Math.random = () => 0 }) // each roll is one more than the last
+      await page.addInitScript(() => {
+        Math.random = () => 0
+      }) // each roll is one more than the last
       await page.goto('/')
       await expect(board.button('Deal a sample board')).toBeEnabled()
       await page.waitForTimeout(1500) // the opening scene
@@ -74,10 +79,12 @@ test('nothing spills out at any width, whatever people type', async ({ board, pa
     await page.waitForTimeout(100)
     const spills = await page.evaluate(() => [
       ...(document.documentElement.scrollWidth > innerWidth ? ['the page'] : []),
-      ...[...document.querySelectorAll('[data-card]')].filter((card) => {
-        const edge = card.getBoundingClientRect().right + 1
-        return [...card.querySelectorAll('*:not(.sr-only)')].some((part) => part.getBoundingClientRect().right > edge)
-      }).map((card) => card.textContent),
+      ...[...document.querySelectorAll('[data-card]')]
+        .filter((card) => {
+          const edge = card.getBoundingClientRect().right + 1
+          return [...card.querySelectorAll('*:not(.sr-only)')].some((part) => part.getBoundingClientRect().right > edge)
+        })
+        .map((card) => card.textContent),
     ])
     expect(spills, `at ${width} pixels`).toEqual([])
   }

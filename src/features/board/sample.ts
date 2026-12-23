@@ -5,7 +5,12 @@ import { toDateValue } from '@/lib/dates'
 
 /** A small game team mid-sprint: enough to try every feature at once. */
 
-const TEAM: Record<string, Color> = { 'Maya Torres': 'plum', 'Jon Bell': 'blue', 'Priya Nair': 'pink', 'Theo Park': 'teal' }
+const TEAM: Record<string, Color> = {
+  'Maya Torres': 'plum',
+  'Jon Bell': 'blue',
+  'Priya Nair': 'pink',
+  'Theo Park': 'teal',
+}
 const LABELS: Record<string, Color> = { Bug: 'orange', Feature: 'blue', Design: 'plum', Audio: 'green' }
 
 interface Sample {
@@ -20,17 +25,76 @@ interface Sample {
 }
 
 const TASKS: Sample[] = [
-  { title: 'Let players remap controls', status: 'todo', priority: 'high', due: 2, team: ['Jon Bell'], labels: ['Feature'], description: 'Keyboard and controller. Warn when two actions share a button, and offer a reset to defaults.' },
+  {
+    title: 'Let players remap controls',
+    status: 'todo',
+    priority: 'high',
+    due: 2,
+    team: ['Jon Bell'],
+    labels: ['Feature'],
+    description: 'Keyboard and controller. Warn when two actions share a button, and offer a reset to defaults.',
+  },
   { title: 'Draw the winter level background', status: 'todo', due: 6, team: ['Priya Nair'], labels: ['Design'] },
   { title: 'Record footsteps for snow and ice', status: 'todo', priority: 'low', labels: ['Audio'] },
   { title: 'Write store page copy', status: 'todo', due: 12, team: ['Maya Torres'] },
-  { title: 'Save file is lost if the game crashes', status: 'in_progress', priority: 'high', due: -2, team: ['Jon Bell', 'Theo Park'], labels: ['Bug'], description: 'Write to a temporary file first, then swap it in. Keep the last three saves as a fallback.', comments: ['Reproduced it: force quit while the save icon is spinning.', 'Swapping files fixes it on Windows. Mac still needs a test.'] },
-  { title: 'Make the double jump feel less floaty', status: 'in_progress', due: 0, team: ['Theo Park'], labels: ['Feature'], comments: ['Try stronger gravity on the way down only.'] },
-  { title: 'Boss fight music, second phase', status: 'in_progress', due: 4, team: ['Maya Torres'], labels: ['Audio', 'Feature'] },
-  { title: 'Color-blind friendly puzzle tiles', status: 'in_review', priority: 'high', due: 1, team: ['Priya Nair', 'Maya Torres'], labels: ['Design'], description: 'Each color now has its own symbol. Please check it on a small screen.\nBackground: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color' },
-  { title: 'Pause menu flickers on ultrawide screens', status: 'in_review', priority: 'low', team: ['Jon Bell'], labels: ['Bug', 'Design'] },
-  { title: 'Pick a name for the main character', status: 'done', team: ['Maya Torres', 'Jon Bell', 'Priya Nair', 'Theo Park'], comments: ['Wren it is, three votes to one.'] },
-  { title: 'Controller support on the title screen', status: 'done', due: -5, team: ['Theo Park'], labels: ['Feature'] },
+  {
+    title: 'Save file is lost if the game crashes',
+    status: 'in_progress',
+    priority: 'high',
+    due: -2,
+    team: ['Jon Bell', 'Theo Park'],
+    labels: ['Bug'],
+    description: 'Write to a temporary file first, then swap it in. Keep the last three saves as a fallback.',
+    comments: [
+      'Reproduced it: force quit while the save icon is spinning.',
+      'Swapping files fixes it on Windows. Mac still needs a test.',
+    ],
+  },
+  {
+    title: 'Make the double jump feel less floaty',
+    status: 'in_progress',
+    due: 0,
+    team: ['Theo Park'],
+    labels: ['Feature'],
+    comments: ['Try stronger gravity on the way down only.'],
+  },
+  {
+    title: 'Boss fight music, second phase',
+    status: 'in_progress',
+    due: 4,
+    team: ['Maya Torres'],
+    labels: ['Audio', 'Feature'],
+  },
+  {
+    title: 'Color-blind friendly puzzle tiles',
+    status: 'in_review',
+    priority: 'high',
+    due: 1,
+    team: ['Priya Nair', 'Maya Torres'],
+    labels: ['Design'],
+    description:
+      'Each color now has its own symbol. Please check it on a small screen.\nBackground: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color',
+  },
+  {
+    title: 'Pause menu flickers on ultrawide screens',
+    status: 'in_review',
+    priority: 'low',
+    team: ['Jon Bell'],
+    labels: ['Bug', 'Design'],
+  },
+  {
+    title: 'Pick a name for the main character',
+    status: 'done',
+    team: ['Maya Torres', 'Jon Bell', 'Priya Nair', 'Theo Park'],
+    comments: ['Wren it is, three votes to one.'],
+  },
+  {
+    title: 'Controller support on the title screen',
+    status: 'done',
+    due: -5,
+    team: ['Theo Park'],
+    labels: ['Feature'],
+  },
 ]
 
 /** The rows of a sample are saved in one go, so their ids keep them in order. */

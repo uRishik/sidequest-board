@@ -13,6 +13,11 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
-  use: { baseURL: `http://localhost:${PORT}`, channel: 'chrome', viewport: { width: 1280, height: 800 }, trace: 'retain-on-failure' },
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    channel: 'chrome',
+    viewport: { width: 1280, height: 800 },
+    trace: 'retain-on-failure',
+  },
   webServer: { command: 'npm run demo', env: { PORT: String(PORT) }, port: PORT },
 })

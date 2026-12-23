@@ -14,7 +14,15 @@ export function initials(name: string): string {
 }
 
 /** A teammate, drawn as a playing piece in their colour. */
-export function Token({ member, size = 'sm', className }: { member: Tag; size?: keyof typeof SIZES; className?: string }) {
+export function Token({
+  member,
+  size = 'sm',
+  className,
+}: {
+  member: Tag
+  size?: keyof typeof SIZES
+  className?: string
+}) {
   return (
     <span
       data-tone={member.color}
@@ -36,7 +44,13 @@ export function TokenStack({ members, max = 3 }: { members: Tag[]; max?: number 
         <Token key={m.id} member={m} />
       ))}
       {hidden > 0 && (
-        <span className="grid size-6 place-items-center rounded-full bg-field text-[10px] font-semibold text-ink-2" title={members.slice(shown.length).map((m) => m.name).join(', ')}>
+        <span
+          className="grid size-6 place-items-center rounded-full bg-field text-[10px] font-semibold text-ink-2"
+          title={members
+            .slice(shown.length)
+            .map((m) => m.name)
+            .join(', ')}
+        >
           +{hidden}
         </span>
       )}
@@ -46,7 +60,10 @@ export function TokenStack({ members, max = 3 }: { members: Tag[]; max?: number 
 
 export function LabelChip({ label }: { label: Tag }) {
   return (
-    <span data-tone={label.color} className="max-w-40 truncate rounded-[5px] bg-tone-soft px-1.5 py-px text-xs font-medium text-tone-text">
+    <span
+      data-tone={label.color}
+      className="max-w-40 truncate rounded-[5px] bg-tone-soft px-1.5 py-px text-xs font-medium text-tone-text"
+    >
       {label.name}
     </span>
   )

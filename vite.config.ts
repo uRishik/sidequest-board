@@ -12,8 +12,14 @@ const FONTS = ['rubik-latin-wght', 'dela-gothic-one-latin-400']
 const preloadFonts: Plugin = {
   name: 'preload-fonts',
   transformIndexHtml: (_html, { bundle }) => {
-    const files = Object.keys(bundle ?? {}).filter((file) => file.endsWith('.woff2') && FONTS.some((font) => file.includes(font)))
-    return files.map((file) => ({ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${file}`, crossorigin: true }, injectTo: 'head' }))
+    const files = Object.keys(bundle ?? {}).filter(
+      (file) => file.endsWith('.woff2') && FONTS.some((font) => file.includes(font)),
+    )
+    return files.map((file) => ({
+      tag: 'link',
+      attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${file}`, crossorigin: true },
+      injectTo: 'head',
+    }))
   },
 }
 
@@ -25,7 +31,14 @@ const shareImage: Plugin = {
     if (!host) return []
     return [
       { tag: 'meta', attrs: { property: 'og:image', content: `https://${host}/share.jpg` }, injectTo: 'head' },
-      { tag: 'meta', attrs: { property: 'og:image:alt', content: 'A cut-paper face with a die on its head, and the words Your move' }, injectTo: 'head' },
+      {
+        tag: 'meta',
+        attrs: {
+          property: 'og:image:alt',
+          content: 'A cut-paper face with a die on its head, and the words Your move',
+        },
+        injectTo: 'head',
+      },
       { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' }, injectTo: 'head' },
     ]
   },

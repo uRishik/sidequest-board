@@ -30,7 +30,10 @@ export function useGaze() {
         face.style.setProperty('--look-y', within(at.y - box.top - box.height * 0.36, 220))
         if (!blink) continue
         for (const eye of face.querySelectorAll('.eye')) {
-          eye.animate([{ transform: 'none' }, { transform: 'scaleY(0.06)' }, { transform: 'none' }], { duration: 190, delay: n * 45 })
+          eye.animate([{ transform: 'none' }, { transform: 'scaleY(0.06)' }, { transform: 'none' }], {
+            duration: 190,
+            delay: n * 45,
+          })
         }
       }
     }

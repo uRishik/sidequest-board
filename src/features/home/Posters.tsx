@@ -22,28 +22,83 @@ export function Posters({ sample, theme, onToggleTheme }: PostersProps) {
   return (
     <section id="box" aria-labelledby="box-title" className="posters">
       <div data-paper="ink" className="poster poster-title">
-        <h2 id="box-title" className="poster-type text-display">In the box</h2>
-        <p className="mt-auto max-w-[24ch] text-lg font-medium text-ink-2">Everything here is on the board too. Go on, touch it.</p>
+        <h2 id="box-title" className="poster-type text-display">
+          In the box
+        </h2>
+        <p className="mt-auto max-w-[24ch] text-lg font-medium text-ink-2">
+          Everything here is on the board too. Go on, touch it.
+        </p>
       </div>
-      <Poster paper="sky" wide title="Eight player colors" text="Give everyone on the team a color, and get the face that goes with it. A task can belong to one of them, or to all of them.">
-        <div className="team">{COLORS.map((color, n) => <Player key={color} color={color} n={n} />)}</div>
+      <Poster
+        paper="sky"
+        wide
+        title="Eight player colors"
+        text="Give everyone on the team a color, and get the face that goes with it. A task can belong to one of them, or to all of them."
+      >
+        <div className="team">
+          {COLORS.map((color, n) => (
+            <Player key={color} color={color} n={n} />
+          ))}
+        </div>
       </Poster>
       <Poster paper="tomato" title="Three priority dice" text="One pip can wait. Three cannot.">
-        <div aria-hidden className="dice"><FlatDie value={1} size={72} /><FlatDie value={2} size={104} /><FlatDie value={3} size={176} dark /></div>
+        <div aria-hidden className="dice">
+          <FlatDie value={1} size={72} />
+          <FlatDie value={2} size={104} />
+          <FlatDie value={3} size={176} dark />
+        </div>
       </Poster>
-      <Poster paper="white" title="Dates that speak up" text="Quiet when there is time, loud when there is none."><Dates /></Poster>
-      <Poster paper="yellow" title="Take-backs" text="Undo brings a task back with its comments, people and history."><TakeBack sample={sample} /></Poster>
-      <Poster paper="cobalt" title="No mouse needed" text="Arrow keys walk the board. Hold Shift and the task comes along."><Arrows /></Poster>
+      <Poster paper="white" title="Dates that speak up" text="Quiet when there is time, loud when there is none.">
+        <Dates />
+      </Poster>
+      <Poster paper="yellow" title="Take-backs" text="Undo brings a task back with its comments, people and history.">
+        <TakeBack sample={sample} />
+      </Poster>
+      <Poster
+        paper="cobalt"
+        title="No mouse needed"
+        text="Arrow keys walk the board. Hold Shift and the task comes along."
+      >
+        <Arrows />
+      </Poster>
       <Poster paper="pink" title="Day and night" text="Both sides of the board are painted. Turn it over.">
-        <button type="button" onClick={onToggleTheme} className="night-switch" aria-label={theme === 'dark' ? 'Switch to day' : 'Switch to night'}>
-          <Face mood={theme === 'dark' ? 'asleep' : 'awake'} look={{ near: 'yellow', far: 'cobalt', hair: 'tomato', hairdo: 'long', accent: 'green', iris: 'cobalt', shirt: 'white' }} />
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          className="night-switch"
+          aria-label={theme === 'dark' ? 'Switch to day' : 'Switch to night'}
+        >
+          <Face
+            mood={theme === 'dark' ? 'asleep' : 'awake'}
+            look={{
+              near: 'yellow',
+              far: 'cobalt',
+              hair: 'tomato',
+              hairdo: 'long',
+              accent: 'green',
+              iris: 'cobalt',
+              shirt: 'white',
+            }}
+          />
         </button>
       </Poster>
     </section>
   )
 }
 
-function Poster({ paper, title, text, wide, children }: { paper: Paper; title: string; text: string; wide?: boolean; children: ReactNode }) {
+function Poster({
+  paper,
+  title,
+  text,
+  wide,
+  children,
+}: {
+  paper: Paper
+  title: string
+  text: string
+  wide?: boolean
+  children: ReactNode
+}) {
   return (
     <div data-paper={paper} className={clsx('poster', wide && 'poster-wide')}>
       <div className="poster-art">{children}</div>
@@ -74,7 +129,9 @@ function Dates() {
   return (
     <ul aria-hidden className="dates">
       {DATES.map((days) => (
-        <li key={days} className="tile"><DueBadge task={{ status: 'todo', due_date: toDateValue(addDays(today, days)) }} /></li>
+        <li key={days} className="tile">
+          <DueBadge task={{ status: 'todo', due_date: toDateValue(addDays(today, days)) }} />
+        </li>
       ))}
     </ul>
   )
@@ -86,11 +143,34 @@ function TakeBack({ sample }: { sample: SampleBoard }) {
   const task = sample.tasks.find((t) => t.title.startsWith('Boss fight'))!
   return (
     <div className="scene take-back">
-      <Face mood={gone ? 'surprised' : 'pleased'} look={{ near: 'sky', far: 'yellow', hair: 'tomato', hairdo: 'curls', accent: 'pink', iris: 'cobalt', shirt: 'white' }} />
+      <Face
+        mood={gone ? 'surprised' : 'pleased'}
+        look={{
+          near: 'sky',
+          far: 'yellow',
+          hair: 'tomato',
+          hairdo: 'curls',
+          accent: 'pink',
+          iris: 'cobalt',
+          shirt: 'white',
+        }}
+      />
       <div aria-hidden className="slot">
-        <div className="tile" data-gone={gone}><TaskCard task={{ ...task, commentCount: 0, created_at: '', updated_at: '' }} members={sample.members} labels={sample.labels} /></div>
+        <div className="tile" data-gone={gone}>
+          <TaskCard
+            task={{ ...task, commentCount: 0, created_at: '', updated_at: '' }}
+            members={sample.members}
+            labels={sample.labels}
+          />
+        </div>
       </div>
-      <button type="button" onClick={() => setGone(!gone)} className="btn-primary btn-ink h-12 min-w-30 rounded-[10px] px-5 text-md font-semibold">{gone ? 'Undo' : 'Delete it'}</button>
+      <button
+        type="button"
+        onClick={() => setGone(!gone)}
+        className="btn-primary btn-ink h-12 min-w-30 rounded-[10px] px-5 text-md font-semibold"
+      >
+        {gone ? 'Undo' : 'Delete it'}
+      </button>
     </div>
   )
 }
@@ -109,12 +189,24 @@ function Arrows() {
   return (
     <div className="scene arrows">
       <div aria-hidden className="walk">
-        {STATUSES.map((status) => <div key={status} data-paper={STATUS_PAPER[status]}><i /><i /><i /></div>)}
+        {STATUSES.map((status) => (
+          <div key={status} data-paper={STATUS_PAPER[status]}>
+            <i />
+            <i />
+            <i />
+          </div>
+        ))}
         <b style={{ '--x': at.x, '--y': at.y } as CSSProperties} />
       </div>
       <div className="keys">
         {KEYS.map(({ name, icon: Icon, x, y }) => (
-          <button key={name} type="button" aria-label={`Move the tile ${name}`} onClick={() => setAt({ x: bounded(at.x + x, 3), y: bounded(at.y + y, 2) })} className="key">
+          <button
+            key={name}
+            type="button"
+            aria-label={`Move the tile ${name}`}
+            onClick={() => setAt({ x: bounded(at.x + x, 3), y: bounded(at.y + y, 2) })}
+            className="key"
+          >
             <Icon size={20} strokeWidth={2.75} />
           </button>
         ))}

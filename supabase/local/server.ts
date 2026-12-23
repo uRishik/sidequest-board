@@ -15,7 +15,8 @@ const CORS = {
   'access-control-allow-origin': '*',
   'access-control-allow-methods': 'GET, POST, PATCH, DELETE',
   // A wildcard does not cover `authorization`, so the headers are named.
-  'access-control-allow-headers': 'authorization, apikey, content-type, content-profile, accept-profile, prefer, x-client-info, x-supabase-api-version',
+  'access-control-allow-headers':
+    'authorization, apikey, content-type, content-profile, accept-profile, prefer, x-client-info, x-supabase-api-version',
 }
 const STATUS_OF: Record<string, number> = { '23505': 409, '23503': 409, '42501': 403 }
 const NAME = /^[a-z_]+$/
@@ -25,14 +26,26 @@ const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('b
 /** Unsigned: this server believes whoever it is told it is talking to. */
 function session(id: string) {
   const expires_at = Math.floor(Date.now() / 1000) + 3600
-  const user = { id, aud: 'authenticated', role: 'authenticated', is_anonymous: true, app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() }
-  const access_token = [encode({ alg: 'HS256', typ: 'JWT' }), encode({ sub: id, role: 'authenticated', exp: expires_at }), encode({})].join('.')
+  const user = {
+    id,
+    aud: 'authenticated',
+    role: 'authenticated',
+    is_anonymous: true,
+    app_metadata: {},
+    user_metadata: {},
+    created_at: new Date().toISOString(),
+  }
+  const access_token = [
+    encode({ alg: 'HS256', typ: 'JWT' }),
+    encode({ sub: id, role: 'authenticated', exp: expires_at }),
+    encode({}),
+  ].join('.')
   return { access_token, token_type: 'bearer', expires_in: 3600, expires_at, refresh_token: id, user }
 }
 
 function guestIn(token = ''): string | null {
   const claims = token.split('.')[1]
-  return claims ? JSON.parse(Buffer.from(claims, 'base64url').toString()).sub ?? null : null
+  return claims ? (JSON.parse(Buffer.from(claims, 'base64url').toString()).sub ?? null) : null
 }
 
 /** The one read that joins tables, as PostgREST would answer it. */
@@ -76,21 +89,28 @@ export async function startServer(port: number) {
     if (url.pathname === '/auth/v1/token') return [200, session(body.refresh_token)]
 
     const guest = guestIn(request.headers.authorization)
-    const run = (sql: string, values: unknown[] = []) => (guest ? db.as(guest, sql, values) : db.withoutSession(sql, values))
+    const run = (sql: string, values: unknown[] = []) =>
+      guest ? db.as(guest, sql, values) : db.withoutSession(sql, values)
     const [, , , table = '', rpc = ''] = url.pathname.split('/') // /rest/v1/table or /rest/v1/rpc/name
     if (!NAME.test(rpc || table)) return [404, { message: 'Not found' }]
 
     if (table === 'rpc') {
       const names = Object.keys(body).filter((name) => NAME.test(name))
-      await run(`select ${rpc}(${names.map((name, i) => `${name} => $${i + 1}`).join()})`, names.map((name) => body[name]))
+      await run(
+        `select ${rpc}(${names.map((name, i) => `${name} => $${i + 1}`).join()})`,
+        names.map((name) => body[name]),
+      )
       return [204]
     }
 
     if (request.method === 'GET') {
       const where = whereOf(url.searchParams, 0)
       if (table === 'tasks') return [200, (await run(TASKS + where.sql, where.values)).rows]
-      const order = (url.searchParams.get('order') ?? 'id').split(',').map((part) => part.split('.'))
-        .filter(([column]) => NAME.test(column ?? '')).map(([column, direction]) => `${column} ${direction === 'desc' ? 'desc' : 'asc'}`)
+      const order = (url.searchParams.get('order') ?? 'id')
+        .split(',')
+        .map((part) => part.split('.'))
+        .filter(([column]) => NAME.test(column ?? ''))
+        .map(([column, direction]) => `${column} ${direction === 'desc' ? 'desc' : 'asc'}`)
       const { rows } = await run(`select * from ${table}${where.sql} order by ${order.join()}`, where.values)
       return [200, rows]
     }
@@ -98,12 +118,18 @@ export async function startServer(port: number) {
     const rows = [body].flat()
     const columns = Object.keys(rows[0] ?? {}).filter((name) => NAME.test(name))
     if (request.method === 'POST') {
-      await run(`insert into ${table} (${columns.join()}) select ${columns.join()} from jsonb_populate_recordset(null::${table}, $1)`, [rows])
+      await run(
+        `insert into ${table} (${columns.join()}) select ${columns.join()} from jsonb_populate_recordset(null::${table}, $1)`,
+        [rows],
+      )
       return [201]
     }
     const where = whereOf(url.searchParams, request.method === 'PATCH' ? 1 : 0)
     if (request.method === 'PATCH') {
-      await run(`update ${table} set ${columns.map((c) => `${c} = new.${c}`).join()} from (select ${columns.map((c) => `${c}`).join()} from jsonb_populate_record(null::${table}, $1)) new${where.sql}`, [body, ...where.values])
+      await run(
+        `update ${table} set ${columns.map((c) => `${c} = new.${c}`).join()} from (select ${columns.map((c) => `${c}`).join()} from jsonb_populate_record(null::${table}, $1)) new${where.sql}`,
+        [body, ...where.values],
+      )
     } else {
       await run(`delete from ${table}${where.sql}`, where.values)
     }
@@ -135,11 +161,13 @@ async function announceChanges(db: Awaited<ReturnType<typeof createDatabase>>['a
   sockets.on('connection', (socket) => {
     socket.on('message', async (data) => {
       const [joinRef, ref, topic, event, payload] = JSON.parse(String(data))
-      const reply = (status: 'ok' | 'error', response = {}) => socket.send(JSON.stringify([joinRef, ref, topic, 'phx_reply', { status, response }]))
+      const reply = (status: 'ok' | 'error', response = {}) =>
+        socket.send(JSON.stringify([joinRef, ref, topic, 'phx_reply', { status, response }]))
       if (event === 'phx_leave') listeners.get(topic)?.delete(socket)
       if (event === 'phx_join') {
         // Supabase decides by the policy on realtime.messages; here there is one rule.
-        if (topic !== `realtime:board:${guestIn(payload.access_token)}`) return reply('error', { reason: 'Unauthorized' })
+        if (topic !== `realtime:board:${guestIn(payload.access_token)}`)
+          return reply('error', { reason: 'Unauthorized' })
         listeners.set(topic, (listeners.get(topic) ?? new Set()).add(socket))
       }
       reply('ok')

@@ -49,31 +49,80 @@
 }
 
 /* Tiles bring their own ink, so they read the same on any ground. */
-:root, .tile { --ink: #15123a; --ink-2: #45426f; --ink-3: #5b5886; }
-:root[data-theme='dark'], [data-theme='dark'] .tile { --ink: #f4f3ff; --ink-2: #c8c5ee; --ink-3: #b3afe2; }
+:root,
+.tile {
+  --ink: #15123a;
+  --ink-2: #45426f;
+  --ink-3: #5b5886;
+}
+:root[data-theme='dark'],
+[data-theme='dark'] .tile {
+  --ink: #f4f3ff;
+  --ink-2: #c8c5ee;
+  --ink-3: #b3afe2;
+}
 
 /* Cut paper: the colours of the columns, the cast and the home page. The same
    in both themes. --on is the ink that reads on top. */
-[data-paper] { --on: #15123a; --check: #fff; }
-[data-paper='yellow'] { --cut: #ffc21f; }
-[data-paper='pink'] { --cut: #ff9ccd; }
-[data-paper='green'] { --cut: #16c784; }
-[data-paper='tomato'] { --cut: #ff4b33; }
-[data-paper='sky'] { --cut: #8fd0ff; }
-[data-paper='white'] { --cut: #ffffff; }
-[data-paper='cobalt'] { --cut: #2f4bff; --on: #ffffff; --check: #2f4bff; }
-[data-paper='ink'] { --cut: #15123a; --on: #ffffff; }
-:root [data-paper] .glyph.glyph[data-tone] { --tone: currentColor; }
+[data-paper] {
+  --on: #15123a;
+  --check: #fff;
+}
+[data-paper='yellow'] {
+  --cut: #ffc21f;
+}
+[data-paper='pink'] {
+  --cut: #ff9ccd;
+}
+[data-paper='green'] {
+  --cut: #16c784;
+}
+[data-paper='tomato'] {
+  --cut: #ff4b33;
+}
+[data-paper='sky'] {
+  --cut: #8fd0ff;
+}
+[data-paper='white'] {
+  --cut: #ffffff;
+}
+[data-paper='cobalt'] {
+  --cut: #2f4bff;
+  --on: #ffffff;
+  --check: #2f4bff;
+}
+[data-paper='ink'] {
+  --cut: #15123a;
+  --on: #ffffff;
+}
+:root [data-paper] .glyph.glyph[data-tone] {
+  --tone: currentColor;
+}
 
 /* For pieces that carry no text: the score track and the confetti. */
-.bright, .bright [data-tone] {
-  &[data-tone='red'] { --tone: #ff4b33; }
-  &[data-tone='orange'] { --tone: #ff7d3b; }
-  &[data-tone='green'] { --tone: #16c784; }
-  &[data-tone='teal'] { --tone: #14b8c9; }
-  &[data-tone='blue'] { --tone: #4a63ff; }
-  &[data-tone='plum'] { --tone: #a963f5; }
-  &[data-tone='pink'] { --tone: #ff7fbe; }
+.bright,
+.bright [data-tone] {
+  &[data-tone='red'] {
+    --tone: #ff4b33;
+  }
+  &[data-tone='orange'] {
+    --tone: #ff7d3b;
+  }
+  &[data-tone='green'] {
+    --tone: #16c784;
+  }
+  &[data-tone='teal'] {
+    --tone: #14b8c9;
+  }
+  &[data-tone='blue'] {
+    --tone: #4a63ff;
+  }
+  &[data-tone='plum'] {
+    --tone: #a963f5;
+  }
+  &[data-tone='pink'] {
+    --tone: #ff7fbe;
+  }
 }
 
 @theme inline {
@@ -117,35 +166,107 @@
 
 /* One set of player colours for labels, teammates, statuses and due dates.
    tone: solid piece; tone-soft + tone-text: readable chip in either theme. */
-[data-tone='red']    { --tone: #d12f4f; --tone-soft: #fbe3e7; --tone-text: #b3203f; }
-[data-tone='orange'] { --tone: #be5600; --tone-soft: #ffe8d3; --tone-text: #9a4300; }
-[data-tone='yellow'] { --tone: #ffc21f; --tone-soft: #fff0c2; --tone-text: #7a5600; }
-[data-tone='green']  { --tone: #11845a; --tone-soft: #d6f3e4; --tone-text: #0c6b46; }
-[data-tone='teal']   { --tone: #0b7c88; --tone-soft: #d3f1f3; --tone-text: #0a6670; }
-[data-tone='blue']   { --tone: #2f62f0; --tone-soft: #e0e8ff; --tone-text: #1f4bc6; }
-[data-tone='plum']   { --tone: #9340c8; --tone-soft: #f2e3fb; --tone-text: #7a2bab; }
-[data-tone='pink']   { --tone: #c72a88; --tone-soft: #fce3f1; --tone-text: #a81f74; }
-[data-tone='slate']  { --tone: #5b678c; --tone-soft: var(--field); --tone-text: var(--ink-2); }
+[data-tone='red'] {
+  --tone: #d12f4f;
+  --tone-soft: #fbe3e7;
+  --tone-text: #b3203f;
+}
+[data-tone='orange'] {
+  --tone: #be5600;
+  --tone-soft: #ffe8d3;
+  --tone-text: #9a4300;
+}
+[data-tone='yellow'] {
+  --tone: #ffc21f;
+  --tone-soft: #fff0c2;
+  --tone-text: #7a5600;
+}
+[data-tone='green'] {
+  --tone: #11845a;
+  --tone-soft: #d6f3e4;
+  --tone-text: #0c6b46;
+}
+[data-tone='teal'] {
+  --tone: #0b7c88;
+  --tone-soft: #d3f1f3;
+  --tone-text: #0a6670;
+}
+[data-tone='blue'] {
+  --tone: #2f62f0;
+  --tone-soft: #e0e8ff;
+  --tone-text: #1f4bc6;
+}
+[data-tone='plum'] {
+  --tone: #9340c8;
+  --tone-soft: #f2e3fb;
+  --tone-text: #7a2bab;
+}
+[data-tone='pink'] {
+  --tone: #c72a88;
+  --tone-soft: #fce3f1;
+  --tone-text: #a81f74;
+}
+[data-tone='slate'] {
+  --tone: #5b678c;
+  --tone-soft: var(--field);
+  --tone-text: var(--ink-2);
+}
 
 /* Status shapes on a plain ground: yellow and cobalt need more contrast there. */
-.glyph[data-tone='yellow'] { --tone: #a87400; }
+.glyph[data-tone='yellow'] {
+  --tone: #a87400;
+}
 
 [data-theme='dark'] {
-  & [data-tone='red']    { --tone-soft: #5a2440; --tone-text: #ffb3c0; }
-  & [data-tone='orange'] { --tone-soft: #573222; --tone-text: #ffc48f; }
-  & [data-tone='yellow'] { --tone-soft: #4f4223; --tone-text: #ffd76a; }
-  & [data-tone='green']  { --tone-soft: #1c4a45; --tone-text: #86e3b8; }
-  & [data-tone='teal']   { --tone-soft: #1a4757; --tone-text: #80dce4; }
-  & [data-tone='blue']   { --tone-soft: #1c2c7c; --tone-text: #b3c7ff; }
-  & [data-tone='plum']   { --tone-soft: #4a2f70; --tone-text: #dfb3f8; }
-  & [data-tone='pink']   { --tone-soft: #572a58; --tone-text: #ffb0da; }
-  & .glyph[data-tone='yellow'] { --tone: #ffc21f; }
-  & .glyph[data-tone='blue'] { --tone: #8397ff; }
-  & .glyph[data-tone='pink'] { --tone: #ff9ccd; }
+  & [data-tone='red'] {
+    --tone-soft: #5a2440;
+    --tone-text: #ffb3c0;
+  }
+  & [data-tone='orange'] {
+    --tone-soft: #573222;
+    --tone-text: #ffc48f;
+  }
+  & [data-tone='yellow'] {
+    --tone-soft: #4f4223;
+    --tone-text: #ffd76a;
+  }
+  & [data-tone='green'] {
+    --tone-soft: #1c4a45;
+    --tone-text: #86e3b8;
+  }
+  & [data-tone='teal'] {
+    --tone-soft: #1a4757;
+    --tone-text: #80dce4;
+  }
+  & [data-tone='blue'] {
+    --tone-soft: #1c2c7c;
+    --tone-text: #b3c7ff;
+  }
+  & [data-tone='plum'] {
+    --tone-soft: #4a2f70;
+    --tone-text: #dfb3f8;
+  }
+  & [data-tone='pink'] {
+    --tone-soft: #572a58;
+    --tone-text: #ffb0da;
+  }
+  & .glyph[data-tone='yellow'] {
+    --tone: #ffc21f;
+  }
+  & .glyph[data-tone='blue'] {
+    --tone: #8397ff;
+  }
+  & .glyph[data-tone='pink'] {
+    --tone: #ff9ccd;
+  }
 }
 
 @layer base {
-  html, body, #root { height: 100%; }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
   body {
     background: var(--table);
     color: var(--ink);
@@ -155,44 +276,137 @@
     overflow: hidden;
     overscroll-behavior: none;
   }
-  button:not(:disabled), label[for], select { cursor: pointer; }
-  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  ::placeholder { color: var(--ink-3); opacity: 1; }
-  p { text-wrap: pretty; }
-  ::selection { background: #ffc21f; color: #15123a; }
-  textarea { resize: none; }
-  * { scrollbar-width: thin; scrollbar-color: var(--tray-lip) transparent; }
+  button:not(:disabled),
+  label[for],
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  ::placeholder {
+    color: var(--ink-3);
+    opacity: 1;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: #ffc21f;
+    color: #15123a;
+  }
+  textarea {
+    resize: none;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--tray-lip) transparent;
+  }
 }
 
 @layer components {
   /* Posters, column heads and the logo. Everything else is Rubik. */
-  .poster-type { font-family: var(--font-poster); font-weight: 400; letter-spacing: -0.02em; text-wrap: balance; }
+  .poster-type {
+    font-family: var(--font-poster);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
 
   /* Colour belongs to the head of a column. The tray below it stays quiet. */
-  .tray { overflow: clip; background: var(--tray); border-radius: 16px; transition: box-shadow 120ms, background-color 120ms; }
-  .column-head { display: flex; flex-shrink: 0; align-items: center; gap: 9px; height: 46px; padding-inline: 16px; background: var(--cut); color: var(--on); @media (max-width: 767px) { height: 40px; } }
-  .tab-now { background: var(--cut); color: var(--on); }
+  .tray {
+    overflow: clip;
+    background: var(--tray);
+    border-radius: 16px;
+    transition:
+      box-shadow 120ms,
+      background-color 120ms;
+  }
+  .column-head {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 9px;
+    height: 46px;
+    padding-inline: 16px;
+    background: var(--cut);
+    color: var(--on);
+    @media (max-width: 767px) {
+      height: 40px;
+    }
+  }
+  .tab-now {
+    background: var(--cut);
+    color: var(--on);
+  }
   /* The tray a held tile would drop into. */
-  .tray[data-target='true'] { background: color-mix(in oklab, var(--cut) 26%, var(--tray)); box-shadow: 0 0 0 3px var(--cut); }
+  .tray[data-target='true'] {
+    background: color-mix(in oklab, var(--cut) 26%, var(--tray));
+    box-shadow: 0 0 0 3px var(--cut);
+  }
 
   /* Whoever stands under a column is as big as the others. With less room they
      only look over the edge, and with none for their eyes they duck. */
   .bystander {
-    position: relative; flex: 1 1 0; min-height: 0; margin-bottom: -24px; container-type: size; overflow: clip; pointer-events: none;
-    & .face { --tall: min(400px, 155cqw); position: absolute; left: 50%; top: max(0px, 100cqh - var(--tall) * 0.84); height: var(--tall); translate: -50%; transition: translate 300ms ease-in; }
-    @container (max-height: 175px) { & .face { translate: -50% 180px; } }
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    margin-bottom: -24px;
+    container-type: size;
+    overflow: clip;
+    pointer-events: none;
+    & .face {
+      --tall: min(400px, 155cqw);
+      position: absolute;
+      left: 50%;
+      top: max(0px, 100cqh - var(--tall) * 0.84);
+      height: var(--tall);
+      translate: -50%;
+      transition: translate 300ms ease-in;
+    }
+    @container (max-height: 175px) {
+      & .face {
+        translate: -50% 180px;
+      }
+    }
   }
 
   /* The coloured top of a window. A task's has the colour of its column. */
   .window-head {
-    --ink: var(--on); --ink-2: var(--on); --focus: var(--on);
-    display: flex; flex-shrink: 0; align-items: center; gap: 4px; min-height: 60px; padding: 10px 14px 10px 20px; background: var(--cut); color: var(--on); transition: background-color 260ms;
+    --ink: var(--on);
+    --ink-2: var(--on);
+    --focus: var(--on);
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
+    min-height: 60px;
+    padding: 10px 14px 10px 20px;
+    background: var(--cut);
+    color: var(--on);
+    transition: background-color 260ms;
   }
 
   /* A teammate up close, on a disc of their colour. */
   .portrait {
-    position: relative; display: block; flex-shrink: 0; width: 52px; height: 52px; border-radius: 50%; overflow: clip; background: var(--tone-soft); outline: 3px solid var(--tone); outline-offset: -3px;
-    & .face { position: absolute; left: 50%; top: 9%; width: 70%; translate: -50%; }
+    position: relative;
+    display: block;
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    overflow: clip;
+    background: var(--tone-soft);
+    outline: 3px solid var(--tone);
+    outline-offset: -3px;
+    & .face {
+      position: absolute;
+      left: 50%;
+      top: 9%;
+      width: 70%;
+      translate: -50%;
+    }
   }
 
   /* Task tile: rises on hover, sinks when pressed. */
@@ -201,88 +415,243 @@
     background: var(--card);
     color: var(--ink);
     border-radius: 10px;
-    box-shadow: inset 0 0 0 1px var(--card-rim), 0 3px 0 var(--card-edge);
-    transition: transform 110ms ease-out, box-shadow 110ms ease-out;
+    box-shadow:
+      inset 0 0 0 1px var(--card-rim),
+      0 3px 0 var(--card-edge);
+    transition:
+      transform 110ms ease-out,
+      box-shadow 110ms ease-out;
   }
-  .tile-press:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 1px var(--card-rim), 0 4px 0 var(--card-edge); }
-  .tile-press:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px var(--card-rim), 0 1px 0 var(--card-edge); }
+  .tile-press:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 0 0 1px var(--card-rim),
+      0 4px 0 var(--card-edge);
+  }
+  .tile-press:active {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 0 0 1px var(--card-rim),
+      0 1px 0 var(--card-edge);
+  }
 
   .tile-held {
-    box-shadow: inset 0 0 0 1px var(--card-rim), 0 5px 0 var(--card-edge), 0 26px 30px -8px var(--lift);
+    box-shadow:
+      inset 0 0 0 1px var(--card-rim),
+      0 5px 0 var(--card-edge),
+      0 26px 30px -8px var(--lift);
     transform: translateY(calc(var(--height, 1) * -5px)) rotate(var(--tilt, 0deg));
     transition: none;
     cursor: grabbing;
   }
-  .tile-landed { animation: land 280ms ease-out; }
+  .tile-landed {
+    animation: land 280ms ease-out;
+  }
 
   /* The gap a held tile came from, and the place it will drop into. */
-  .slot { border-radius: 10px; --rim: color-mix(in oklab, var(--ink), transparent 78%); box-shadow: inset 0 2px 0 var(--rim), inset 0 0 0 1px var(--rim); }
+  .slot {
+    border-radius: 10px;
+    --rim: color-mix(in oklab, var(--ink), transparent 78%);
+    box-shadow:
+      inset 0 2px 0 var(--rim),
+      inset 0 0 0 1px var(--rim);
+  }
 
   /* Tiles fly in from outside their column, so nothing may clip or cover them. */
-  [data-dealing] ul { overflow: visible !important; }
-  [data-dealing] li { position: relative; z-index: 1; }
+  [data-dealing] ul {
+    overflow: visible !important;
+  }
+  [data-dealing] li {
+    position: relative;
+    z-index: 1;
+  }
 
   .btn-primary {
-    --face: #ffc21f; --edge: #c78a00; --text: #15123a; --hover: #ffd052;
+    --face: #ffc21f;
+    --edge: #c78a00;
+    --text: #15123a;
+    --hover: #ffd052;
     background: var(--face);
     color: var(--text);
     box-shadow: 0 3px 0 var(--edge);
-    transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 90ms;
-    &:hover:not(:disabled) { background: var(--hover); }
-    &:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
+    transition:
+      transform 90ms ease-out,
+      box-shadow 90ms ease-out,
+      background-color 90ms;
+    &:hover:not(:disabled) {
+      background: var(--hover);
+    }
+    &:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--edge);
+    }
     /* Flat, because it cannot be pressed yet. */
-    &:disabled { background: var(--field); color: var(--ink-3); box-shadow: none; }
+    &:disabled {
+      background: var(--field);
+      color: var(--ink-3);
+      box-shadow: none;
+    }
   }
 
   /* On a bright ground the main button has to be dark to stand out. */
-  :root:not([data-theme='dark']) .btn-ink, [data-paper='yellow'].poster .btn-ink { --face: #15123a; --edge: #000; --text: #ffffff; --hover: #2b2763; }
+  :root:not([data-theme='dark']) .btn-ink,
+  [data-paper='yellow'].poster .btn-ink {
+    --face: #15123a;
+    --edge: #000;
+    --text: #ffffff;
+    --hover: #2b2763;
+  }
 
-  .stage[data-paper='ink'] .btn-ink.btn-ink { --face: #ffc21f; --edge: #c78a00; --text: #15123a; --hover: #ffd052; }
+  .stage[data-paper='ink'] .btn-ink.btn-ink {
+    --face: #ffc21f;
+    --edge: #c78a00;
+    --text: #15123a;
+    --hover: #ffd052;
+  }
 
   /* The cut between the two pages: see lib/curtain.ts. Once open it lies above
      the board and below the tiles that are being dealt onto it. */
-  .curtain { position: fixed; inset: 0; z-index: 80; overflow: clip; pointer-events: none; &[data-open] { z-index: 0; } }
-  .curtain i { position: absolute; top: 0; width: calc(25% + 1px); height: 100%; background: var(--cut); transform-origin: 0 0; }
+  .curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    overflow: clip;
+    pointer-events: none;
+    &[data-open] {
+      z-index: 0;
+    }
+  }
+  .curtain i {
+    position: absolute;
+    top: 0;
+    width: calc(25% + 1px);
+    height: 100%;
+    background: var(--cut);
+    transform-origin: 0 0;
+  }
 
   .confetti {
-    position: fixed; inset: 0; z-index: 70; overflow: hidden; pointer-events: none;
-    & i { position: absolute; width: 9px; height: 13px; border-radius: 3px; background: var(--tone); }
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    overflow: hidden;
+    pointer-events: none;
+    & i {
+      position: absolute;
+      width: 9px;
+      height: 13px;
+      border-radius: 3px;
+      background: var(--tone);
+    }
   }
 
   .token {
     background: var(--tone);
     color: #ffffff;
     box-shadow: 0 2px 0 color-mix(in oklab, var(--tone), black 32%);
-    &[data-tone='yellow'] { color: #15123a; }
+    &[data-tone='yellow'] {
+      color: #15123a;
+    }
   }
 
-  .overlay-in[data-state='open'] { animation: fade-in 160ms ease-out; }
-  .overlay-in[data-state='closed'] { animation: fade-in 120ms ease-in reverse forwards; }
-  .panel-in[data-state='open'] { animation: panel-in 240ms cubic-bezier(0.2, 0.9, 0.3, 1); }
-  .panel-in[data-state='closed'] { animation: panel-in 150ms ease-in reverse forwards; }
-  .dialog-in[data-state='open'] { animation: dialog-in 200ms cubic-bezier(0.2, 0.9, 0.3, 1.15); }
-  .dialog-in[data-state='closed'] { animation: dialog-in 120ms ease-in reverse forwards; }
-  .pop-in[data-state='open'], .pop-in[data-state='delayed-open'] {
+  .overlay-in[data-state='open'] {
+    animation: fade-in 160ms ease-out;
+  }
+  .overlay-in[data-state='closed'] {
+    animation: fade-in 120ms ease-in reverse forwards;
+  }
+  .panel-in[data-state='open'] {
+    animation: panel-in 240ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  .panel-in[data-state='closed'] {
+    animation: panel-in 150ms ease-in reverse forwards;
+  }
+  .dialog-in[data-state='open'] {
+    animation: dialog-in 200ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  }
+  .dialog-in[data-state='closed'] {
+    animation: dialog-in 120ms ease-in reverse forwards;
+  }
+  .pop-in[data-state='open'],
+  .pop-in[data-state='delayed-open'] {
     transform-origin: var(--radix-popover-content-transform-origin);
     animation: pop-in 120ms ease-out;
   }
-  .stamp { animation: stamp 340ms cubic-bezier(0.2, 0.9, 0.3, 1.3); }
-  .ghost { animation: ghost 1.4s ease-in-out infinite alternate; }
+  .stamp {
+    animation: stamp 340ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+  .ghost {
+    animation: ghost 1.4s ease-in-out infinite alternate;
+  }
 }
 
 @keyframes land {
-  0% { transform: translateY(3px) scale(0.985); box-shadow: inset 0 0 0 1px var(--card-rim), 0 0 0 var(--card-edge); }
-  60% { transform: translateY(-1px); box-shadow: inset 0 0 0 1px var(--card-rim), 0 4px 0 var(--card-edge); }
+  0% {
+    transform: translateY(3px) scale(0.985);
+    box-shadow:
+      inset 0 0 0 1px var(--card-rim),
+      0 0 0 var(--card-edge);
+  }
+  60% {
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 0 0 1px var(--card-rim),
+      0 4px 0 var(--card-edge);
+  }
 }
-@keyframes stamp { 0% { transform: scale(2.2) rotate(-18deg); opacity: 0; } 60% { opacity: 1; } }
-@keyframes fade-in { from { opacity: 0; } }
-@keyframes pop-in { from { opacity: 0; transform: scale(0.96); } }
-@keyframes dialog-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
-@keyframes panel-in { from { opacity: 0.4; transform: translateX(48px); } }
-@keyframes ghost { from { opacity: 0.45; } to { opacity: 0.8; } }
+@keyframes stamp {
+  0% {
+    transform: scale(2.2) rotate(-18deg);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+@keyframes panel-in {
+  from {
+    opacity: 0.4;
+    transform: translateX(48px);
+  }
+}
+@keyframes ghost {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
-  .tile-held { transition: none; }
-  .tile-held { transform: none; }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .tile-held {
+    transition: none;
+  }
+  .tile-held {
+    transform: none;
+  }
 }

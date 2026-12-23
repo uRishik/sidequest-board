@@ -37,7 +37,10 @@ test('a task can be created with every detail', async ({ board, page }) => {
   const panel = page.getByRole('dialog')
   await expect(panel).toContainText('High')
   await expect(panel).toContainText('Theo Park')
-  await expect(panel.getByRole('link', { name: 'example.com/launch' })).toHaveAttribute('href', 'https://example.com/launch')
+  await expect(panel.getByRole('link', { name: 'example.com/launch' })).toHaveAttribute(
+    'href',
+    'https://example.com/launch',
+  )
 })
 
 test('text being typed is saved when the panel closes', async ({ board, page }) => {

@@ -7,10 +7,26 @@ import { COLUMN_CAST, type Paper } from '@/features/cast/moods'
 import { Stage } from './Stage'
 
 const STEPS: { title: string; text: string; paper: Paper }[] = [
-  { title: 'Write it down', text: 'Type a title and press Enter. Everything else can wait, and so can they.', paper: 'yellow' },
-  { title: 'Pick it up', text: 'Drag it across and they wake up. Give it a date and a priority, and it speaks up as the day gets closer.', paper: 'cobalt' },
-  { title: 'Pass it round', text: 'Put people on it and talk it over in the comments. Every change goes into its history by itself.', paper: 'pink' },
-  { title: 'Put it down', text: 'Drop it in Done and enjoy the moment. Changed your mind? Pick it up again.', paper: 'green' },
+  {
+    title: 'Write it down',
+    text: 'Type a title and press Enter. Everything else can wait, and so can they.',
+    paper: 'yellow',
+  },
+  {
+    title: 'Pick it up',
+    text: 'Drag it across and they wake up. Give it a date and a priority, and it speaks up as the day gets closer.',
+    paper: 'cobalt',
+  },
+  {
+    title: 'Pass it round',
+    text: 'Put people on it and talk it over in the comments. Every change goes into its history by itself.',
+    paper: 'pink',
+  },
+  {
+    title: 'Put it down',
+    text: 'Drop it in Done and enjoy the moment. Changed your mind? Pick it up again.',
+    paper: 'green',
+  },
 ]
 
 /** One real task, followed through all four columns. The stage stays put while the page scrolls past it. */
@@ -40,29 +56,41 @@ export function Story({ sample }: { sample: SampleBoard }) {
         <div className="figure">
           <Face mood={mood} look={{ ...look, hair: status === 'in_review' ? 'tomato' : look.hair, shirt: 'white' }} />
           <div aria-hidden className="story-tile" data-step={step}>
-            <div key={step} className="tile"><TaskCard task={taskAt(step, sample)} members={sample.members} labels={sample.labels} /></div>
+            <div key={step} className="tile">
+              <TaskCard task={taskAt(step, sample)} members={sample.members} labels={sample.labels} />
+            </div>
           </div>
         </div>
         <div className="home-width words">
-          <h2 id="play-title" className="poster-type text-xl">One task, four moves</h2>
+          <h2 id="play-title" className="poster-type text-xl">
+            One task, four moves
+          </h2>
           <ol className="story-steps">
             {STEPS.map(({ title, text }, i) => (
               <li key={title} data-now={i === step}>
                 <h3 className="poster-type text-display">{title}</h3>
-                <p className="mt-5 max-w-[34ch] text-xl font-medium text-balance text-ink-2 max-lg:mt-3 max-lg:text-lg">{text}</p>
+                <p className="mt-5 max-w-[34ch] text-xl font-medium text-balance text-ink-2 max-lg:mt-3 max-lg:text-lg">
+                  {text}
+                </p>
               </li>
             ))}
           </ol>
           <ol aria-hidden className="story-rail">
             {STATUSES.map((name, i) => (
               <li key={name} data-past={i <= step}>
-                <span className="flex items-center gap-2 max-sm:gap-1"><StatusGlyph status={name} size={15} /> {STATUS_NAMES[name]}</span>
+                <span className="flex items-center gap-2 max-sm:gap-1">
+                  <StatusGlyph status={name} size={15} /> {STATUS_NAMES[name]}
+                </span>
               </li>
             ))}
           </ol>
         </div>
       </Stage>
-      <div ref={marks} aria-hidden className="story-marks">{STEPS.map(({ title }, i) => <i key={title} data-step={i} />)}</div>
+      <div ref={marks} aria-hidden className="story-marks">
+        {STEPS.map(({ title }, i) => (
+          <i key={title} data-step={i} />
+        ))}
+      </div>
     </section>
   )
 }
@@ -72,7 +100,9 @@ function taskAt(step: number, sample: SampleBoard): Task {
   const base = sample.tasks.find((t) => t.title.startsWith('Make the double jump'))!
   return {
     ...base,
-    description: '', created_at: '', updated_at: '',
+    description: '',
+    created_at: '',
+    updated_at: '',
     status: STATUSES[step]!,
     priority: step >= 1 ? 'high' : 'normal',
     due_date: step >= 1 ? base.due_date : null,

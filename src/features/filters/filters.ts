@@ -32,9 +32,7 @@ export function matches(task: Filterable, filters: Filters, today: Date): boolea
   if (filters.labels.length && !filters.labels.some((id) => task.labelIds.includes(id))) return false
   if (
     filters.assignees.length &&
-    !filters.assignees.some((id) =>
-      id === UNASSIGNED ? task.assigneeIds.length === 0 : task.assigneeIds.includes(id),
-    )
+    !filters.assignees.some((id) => (id === UNASSIGNED ? task.assigneeIds.length === 0 : task.assigneeIds.includes(id)))
   ) {
     return false
   }

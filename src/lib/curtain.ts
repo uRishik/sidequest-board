@@ -24,20 +24,28 @@ export async function changeScene(change: () => void): Promise<void> {
   document.body.append(curtain)
 
   try {
-    await Promise.all(strips.map((strip, i) => strip.animate([{ transform: 'translateY(101%)' }, { transform: 'none' }], { ...RISE, delay: i * 55 }).finished))
+    await Promise.all(
+      strips.map(
+        (strip, i) =>
+          strip.animate([{ transform: 'translateY(101%)' }, { transform: 'none' }], { ...RISE, delay: i * 55 })
+            .finished,
+      ),
+    )
     flushSync(change)
     // From here the tiles being dealt pass in front.
     curtain.dataset.open = ''
     const heads = [...document.querySelectorAll('.column-head')].map((head) => head.getBoundingClientRect())
     const own = strips.map((strip) => strip.getBoundingClientRect())
-    await Promise.all(strips.map((strip, i) => {
-      const head = heads[i]
-      const from = own[i]!
-      const to = head
-        ? `translate(${head.left - from.left}px, ${head.top}px) scale(${head.width / from.width}, ${head.height / from.height})`
-        : 'translateY(-101%)'
-      return strip.animate([{ transform: 'none' }, { transform: to }], { ...SETTLE, delay: i * 45 }).finished
-    }))
+    await Promise.all(
+      strips.map((strip, i) => {
+        const head = heads[i]
+        const from = own[i]!
+        const to = head
+          ? `translate(${head.left - from.left}px, ${head.top}px) scale(${head.width / from.width}, ${head.height / from.height})`
+          : 'translateY(-101%)'
+        return strip.animate([{ transform: 'none' }, { transform: to }], { ...SETTLE, delay: i * 45 }).finished
+      }),
+    )
   } finally {
     curtain.remove()
   }

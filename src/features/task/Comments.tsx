@@ -40,45 +40,59 @@ export function Comments({ taskId }: { taskId: string }) {
         <p className="py-1 text-ink-3">No comments yet. Leave a note, a decision or a link.</p>
       )}
       <ol className="flex flex-col gap-4">
-        {entries.map((comment) => comment === deleted ? (
-          <li key={comment.id} className="flex items-center justify-between rounded-lg bg-field py-1 pr-1 pl-3 text-ink-2">
-            <output>Comment deleted</output>
-            <Button
-              ref={focusOnMount}
-              variant="ghost"
-              className="h-8 px-3"
-              onClick={() => {
-                restore(comment)
-                setDeleted(null)
-              }}
+        {entries.map((comment) =>
+          comment === deleted ? (
+            <li
+              key={comment.id}
+              className="flex items-center justify-between rounded-lg bg-field py-1 pr-1 pl-3 text-ink-2"
             >
-              Undo
-            </Button>
-          </li>
-        ) : (
-          <li key={comment.id} className="group flex gap-2.5">
-            <span data-tone="slate" className="token grid size-7 shrink-0 place-items-center rounded-full"><UserRound size={15} strokeWidth={2.25} aria-hidden /></span>
-            <div className="min-w-0 flex-1">
-              <div className="flex h-7 items-center gap-2 text-sm">
-                <span className="font-semibold">You</span>
-                <time dateTime={comment.created_at} title={fullTime(comment.created_at)} className="text-ink-3">{timeAgo(comment.created_at, now)}</time>
-                <IconButton
-                  label="Delete comment"
-                  className="ml-auto size-7 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
-                  onClick={() => {
-                    remove(comment)
-                    setDeleted(comment)
-                  }}
-                >
-                  <Trash2 size={15} />
-                </IconButton>
+              <output>Comment deleted</output>
+              <Button
+                ref={focusOnMount}
+                variant="ghost"
+                className="h-8 px-3"
+                onClick={() => {
+                  restore(comment)
+                  setDeleted(null)
+                }}
+              >
+                Undo
+              </Button>
+            </li>
+          ) : (
+            <li key={comment.id} className="group flex gap-2.5">
+              <span data-tone="slate" className="token grid size-7 shrink-0 place-items-center rounded-full">
+                <UserRound size={15} strokeWidth={2.25} aria-hidden />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex h-7 items-center gap-2 text-sm">
+                  <span className="font-semibold">You</span>
+                  <time dateTime={comment.created_at} title={fullTime(comment.created_at)} className="text-ink-3">
+                    {timeAgo(comment.created_at, now)}
+                  </time>
+                  <IconButton
+                    label="Delete comment"
+                    className="ml-auto size-7 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+                    onClick={() => {
+                      remove(comment)
+                      setDeleted(comment)
+                    }}
+                  >
+                    <Trash2 size={15} />
+                  </IconButton>
+                </div>
+                <p className="wrap-anywhere whitespace-pre-wrap">
+                  <LinkedText>{comment.body}</LinkedText>
+                </p>
               </div>
-              <p className="wrap-anywhere whitespace-pre-wrap"><LinkedText>{comment.body}</LinkedText></p>
-            </div>
-          </li>
-        ))}
+            </li>
+          ),
+        )}
       </ol>
-      <form onSubmit={submit} className="mt-4 rounded-xl bg-field p-2 focus-within:outline-2 focus-within:outline-focus">
+      <form
+        onSubmit={submit}
+        className="mt-4 rounded-xl bg-field p-2 focus-within:outline-2 focus-within:outline-focus"
+      >
         <textarea
           value={body}
           onChange={(e) => setBody(e.target.value)}
@@ -93,7 +107,9 @@ export function Comments({ taskId }: { taskId: string }) {
         />
         {body.trim() && (
           <div className="flex justify-end">
-            <Button type="submit" variant="primary" className="mb-1 h-8">Comment</Button>
+            <Button type="submit" variant="primary" className="mb-1 h-8">
+              Comment
+            </Button>
           </div>
         )}
       </form>

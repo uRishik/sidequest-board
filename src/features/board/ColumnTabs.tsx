@@ -34,8 +34,15 @@ export function ColumnTabs({ scroller }: ColumnTabsProps) {
           type="button"
           aria-current={status === current}
           data-paper={status === current ? STATUS_PAPER[status] : undefined}
-          onClick={() => scroller.current?.querySelector(`[data-column="${status}"]`)?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })}
-          className={clsx('flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium whitespace-nowrap', status === current ? 'tab-now' : 'text-ink-2')}
+          onClick={() =>
+            scroller.current
+              ?.querySelector(`[data-column="${status}"]`)
+              ?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+          }
+          className={clsx(
+            'flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium whitespace-nowrap',
+            status === current ? 'tab-now' : 'text-ink-2',
+          )}
         >
           <StatusGlyph status={status} size={13} className="max-[359px]:hidden" />
           {STATUS_NAMES[status]}

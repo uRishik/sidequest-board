@@ -1,7 +1,16 @@
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import {
-  closestCenter, MouseSensor, pointerWithin, rectIntersection, TouchSensor, useSensor, useSensors,
-  type CollisionDetection, type DragEndEvent, type DragOverEvent, type DragStartEvent,
+  closestCenter,
+  MouseSensor,
+  pointerWithin,
+  rectIntersection,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  type CollisionDetection,
+  type DragEndEvent,
+  type DragOverEvent,
+  type DragStartEvent,
 } from '@dnd-kit/core'
 import { arrayMove } from '@dnd-kit/sortable'
 import { useMoveTask } from '@/data/hooks'
@@ -22,7 +31,10 @@ const findTarget: CollisionDetection = (args) => {
   const column = hits.find((hit) => isStatus(hit.id))
   if (!column) return hits
   const inside = args.droppableContainers.filter(
-    (c) => !isStatus(c.id) && c.data.current?.sortable?.items && column.data?.droppableContainer.node.current?.contains(c.node.current),
+    (c) =>
+      !isStatus(c.id) &&
+      c.data.current?.sortable?.items &&
+      column.data?.droppableContainer.node.current?.contains(c.node.current),
   )
   const cards = closestCenter({ ...args, droppableContainers: inside })
   return cards.length ? cards : [column]
@@ -71,7 +83,8 @@ export function useBoardDrag(tasks: Task[], isVisible: (task: Task) => boolean) 
     move({ id, patch: { status: to, position: own.position }, others: changes.filter((change) => change !== own) })
     setLandedId(id)
     // Thrown once the card has come down.
-    if (to === 'done' && byId.get(id)?.status !== 'done') setTimeout(() => confetti(document.querySelector(`[data-card="${id}"]`)), 240)
+    if (to === 'done' && byId.get(id)?.status !== 'done')
+      setTimeout(() => confetti(document.querySelector(`[data-card="${id}"]`)), 240)
     setTimeout(() => setLandedId((current) => (current === id ? null : current)), 600)
   }
 

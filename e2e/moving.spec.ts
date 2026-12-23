@@ -15,13 +15,21 @@ test('a dropped card comes down exactly on its slot', async ({ board, page }) =>
   await page.evaluate((card) => {
     const seen: { gap: number; column?: string }[] = []
     Object.assign(window, { seen })
-    window.addEventListener('mouseup', function look() {
-      const held = document.querySelector('.tile-held')?.getBoundingClientRect()
-      const slot = document.querySelector<HTMLElement>(`li [data-card="${card}"]`)!
-      const { x, y } = slot.getBoundingClientRect()
-      if (held) seen.push({ gap: Math.hypot(held.x - x, held.y - y), column: slot.closest<HTMLElement>('[data-column]')?.dataset.column })
-      if (held || seen.length === 0) requestAnimationFrame(look)
-    }, { once: true })
+    window.addEventListener(
+      'mouseup',
+      function look() {
+        const held = document.querySelector('.tile-held')?.getBoundingClientRect()
+        const slot = document.querySelector<HTMLElement>(`li [data-card="${card}"]`)!
+        const { x, y } = slot.getBoundingClientRect()
+        if (held)
+          seen.push({
+            gap: Math.hypot(held.x - x, held.y - y),
+            column: slot.closest<HTMLElement>('[data-column]')?.dataset.column,
+          })
+        if (held || seen.length === 0) requestAnimationFrame(look)
+      },
+      { once: true },
+    )
   }, id)
   await board.drag(board.card('Let players remap'), board.card('Pause menu'))
   await expect(page.locator('.tile-held')).toHaveCount(0)
@@ -71,7 +79,8 @@ test('one move is one save and one read', async ({ board, page }) => {
   await board.settle()
   const requests: string[] = []
   page.on('request', (r) => {
-    if (r.url().includes('/rest/v1/') && r.method() !== 'OPTIONS') requests.push(`${r.method()} ${new URL(r.url()).pathname}`)
+    if (r.url().includes('/rest/v1/') && r.method() !== 'OPTIONS')
+      requests.push(`${r.method()} ${new URL(r.url()).pathname}`)
   })
   await board.card('Boss fight').focus()
   await page.keyboard.press('Shift+ArrowRight')
@@ -112,7 +121,8 @@ test('finishing a task throws confetti, reopening it does not', async ({ board, 
   const thrown = await page.evaluateHandle(() => {
     const seen = { count: 0 }
     new MutationObserver((changes) => {
-      for (const { addedNodes } of changes) for (const node of addedNodes) if ((node as Element).classList?.contains('confetti')) seen.count++
+      for (const { addedNodes } of changes)
+        for (const node of addedNodes) if ((node as Element).classList?.contains('confetti')) seen.count++
     }).observe(document.body, { childList: true })
     return seen
   })

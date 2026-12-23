@@ -41,7 +41,22 @@ interface ColumnProps {
  * still counts as this column when dropping a card.
  */
 export function Column(props: ColumnProps) {
-  const { status, tasks, hidden, members, labels, landedId, dragging, isTarget, adding, onAdding, onAdd, onDetails, onOpen, onCardKey } = props
+  const {
+    status,
+    tasks,
+    hidden,
+    members,
+    labels,
+    landedId,
+    dragging,
+    isTarget,
+    adding,
+    onAdding,
+    onAdd,
+    onDetails,
+    onOpen,
+    onCardKey,
+  } = props
   const { setNodeRef } = useDroppable({ id: status })
   const list = useRef<HTMLUListElement>(null)
   const name = STATUS_NAMES[status]
@@ -51,7 +66,15 @@ export function Column(props: ColumnProps) {
   // Everyone wakes up when a task is picked up, and holds their breath when it is
   // over their column. When the filters leave them nothing, they are at a loss.
   const lost = tasks.length === 0 && hidden > 0
-  const mood = justDone ? 'starry' : lost ? 'unsure' : isTarget ? 'surprised' : dragging && cast.mood === 'asleep' ? 'awake' : cast.mood
+  const mood = justDone
+    ? 'starry'
+    : lost
+      ? 'unsure'
+      : isTarget
+        ? 'surprised'
+        : dragging && cast.mood === 'asleep'
+          ? 'awake'
+          : cast.mood
 
   return (
     <section
@@ -62,20 +85,32 @@ export function Column(props: ColumnProps) {
     >
       <div data-paper={STATUS_PAPER[status]} data-target={isTarget} className="tray flex max-h-full min-h-0 flex-col">
         <header className="column-head">
-          <StatusGlyph key={justDone ? landedId : undefined} status={status} size={17} className={justDone ? 'stamp' : undefined} />
+          <StatusGlyph
+            key={justDone ? landedId : undefined}
+            status={status}
+            size={17}
+            className={justDone ? 'stamp' : undefined}
+          />
           <h2 className="poster-type text-md">{name}</h2>
-          <span className="ml-auto text-md font-bold tabular-nums">{hidden > 0 ? `${tasks.length} of ${tasks.length + hidden}` : tasks.length}</span>
+          <span className="ml-auto text-md font-bold tabular-nums">
+            {hidden > 0 ? `${tasks.length} of ${tasks.length + hidden}` : tasks.length}
+          </span>
         </header>
 
         <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
-          <ul ref={list} className="relative flex min-h-0 flex-col gap-3 overflow-x-hidden overflow-y-auto px-2.5 pt-3 pb-3">
+          <ul
+            ref={list}
+            className="relative flex min-h-0 flex-col gap-3 overflow-x-hidden overflow-y-auto px-2.5 pt-3 pb-3"
+          >
             {tasks.map((task) => (
               <SortableCard key={task.id} task={task} landed={task.id === landedId} onOpen={onOpen} onKey={onCardKey}>
                 <TaskCard task={task} members={members} labels={labels} />
               </SortableCard>
             ))}
             {tasks.length === 0 && hidden === 0 && !adding && (
-              <li className="slot grid min-h-20 place-items-center px-6 py-4 text-center text-sm text-balance text-ink-2">{EMPTY_TEXT[status]}</li>
+              <li className="slot grid min-h-20 place-items-center px-6 py-4 text-center text-sm text-balance text-ink-2">
+                {EMPTY_TEXT[status]}
+              </li>
             )}
           </ul>
         </SortableContext>
@@ -92,7 +127,9 @@ export function Column(props: ColumnProps) {
           onDetails={onDetails}
         />
       </div>
-      <div aria-hidden className="bystander"><Face mood={mood} look={cast.look} /></div>
+      <div aria-hidden className="bystander">
+        <Face mood={mood} look={cast.look} />
+      </div>
     </section>
   )
 }
@@ -108,7 +145,11 @@ interface SortableCardProps {
 function SortableCard({ task, landed, onOpen, onKey, children }: SortableCardProps) {
   const { setNodeRef, listeners, transform, transition, isDragging } = useSortable({ id: task.id })
   return (
-    <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }} className={clsx(isDragging && 'slot')}>
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={clsx(isDragging && 'slot')}
+    >
       <button
         type="button"
         data-card={task.id}

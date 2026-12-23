@@ -35,7 +35,8 @@ createRoot(document.getElementById('root')!).render(
           toastOptions={{
             unstyled: true,
             classNames: {
-              toast: 'flex w-[min(92vw,400px)] items-center gap-3 rounded-xl bg-ink p-3.5 text-table shadow-[0_16px_32px_-8px_var(--lift)]',
+              toast:
+                'flex w-[min(92vw,400px)] items-center gap-3 rounded-xl bg-ink p-3.5 text-table shadow-[0_16px_32px_-8px_var(--lift)]',
               title: 'font-semibold',
               description: 'text-sm opacity-85',
               actionButton: 'ml-auto h-8 shrink-0 rounded-lg bg-[#ffc21f] px-3 font-semibold text-[#15123a]',

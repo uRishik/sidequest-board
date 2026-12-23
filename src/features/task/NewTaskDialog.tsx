@@ -8,8 +8,7 @@ import { STATUS_PAPER } from '@/features/cast/moods'
 import { groupByStatus, topPosition } from '@/lib/ordering'
 import { DueField, PriorityField, StatusField, TagField } from './fields'
 
-const toggled = (ids: string[], id: string, on: boolean) =>
-  on ? [...ids, id] : ids.filter((other) => other !== id)
+const toggled = (ids: string[], id: string, on: boolean) => (on ? [...ids, id] : ids.filter((other) => other !== id))
 
 interface NewTaskDialogProps {
   status: Status

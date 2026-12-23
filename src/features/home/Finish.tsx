@@ -23,10 +23,17 @@ export function Finish({ played, ready, onDeal, onReturn }: Pick<WaysIn, 'played
   return (
     <section aria-labelledby="finish-title" data-paper="ink" className="finish">
       <div className="home-width relative z-10 text-center">
-        <h2 id="finish-title" className="poster-type text-display mx-auto max-w-[12ch]">Everyone is waiting for you</h2>
+        <h2 id="finish-title" className="poster-type text-display mx-auto max-w-[12ch]">
+          Everyone is waiting for you
+        </h2>
         <Button
-          variant="primary" className="mt-9 h-14 px-8 text-lg" disabled={!played && !ready}
-          onPointerEnter={() => setHoping(true)} onPointerLeave={() => setHoping(false)} onFocus={() => setHoping(true)} onBlur={() => setHoping(false)}
+          variant="primary"
+          className="mt-9 h-14 px-8 text-lg"
+          disabled={!played && !ready}
+          onPointerEnter={() => setHoping(true)}
+          onPointerLeave={() => setHoping(false)}
+          onFocus={() => setHoping(true)}
+          onBlur={() => setHoping(false)}
           onClick={(event) => (played ? onReturn() : onDeal(event.currentTarget))}
         >
           {played ? 'Take me back' : 'Deal me in'}
@@ -34,7 +41,9 @@ export function Finish({ played, ready, onDeal, onReturn }: Pick<WaysIn, 'played
       </div>
       <div aria-hidden className="crowd">
         {CROWD.map(({ color, mood, size }, n) => (
-          <div key={color} style={{ '--size': size, '--n': n } as CSSProperties}><Face mood={hoping ? (n % 3 ? 'pleased' : 'starry') : mood} look={TEAM[color]} /></div>
+          <div key={color} style={{ '--size': size, '--n': n } as CSSProperties}>
+            <Face mood={hoping ? (n % 3 ? 'pleased' : 'starry') : mood} look={TEAM[color]} />
+          </div>
         ))}
       </div>
     </section>

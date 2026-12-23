@@ -13,7 +13,11 @@ import { Posters } from './Posters'
 import { Story } from './Story'
 import { TwoTabs } from './TwoTabs'
 
-const LINKS = [['#play', 'How it plays'], ['#box', 'In the box'], ['#tabs', 'Two tabs']]
+const LINKS = [
+  ['#play', 'How it plays'],
+  ['#box', 'In the box'],
+  ['#tabs', 'Two tabs'],
+]
 
 /** The buttons that lead to the board. */
 export interface WaysIn {
@@ -51,9 +55,17 @@ export function Home({ onDeal, ...rest }: HomeProps) {
         <div className="home-width flex h-18 items-center gap-1">
           <Brand />
           <nav aria-label="On this page" className="ml-auto flex max-md:hidden short:hidden">
-            {LINKS.map(([href, text]) => <a key={href} href={href} className="rounded-lg px-3 py-2 text-md font-semibold hover:bg-ink/10">{text}</a>)}
+            {LINKS.map(([href, text]) => (
+              <a key={href} href={href} className="rounded-lg px-3 py-2 text-md font-semibold hover:bg-ink/10">
+                {text}
+              </a>
+            ))}
           </nav>
-          <IconButton label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'} className="!text-ink max-md:ml-auto short:ml-auto" onClick={toggle}>
+          <IconButton
+            label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
+            className="!text-ink max-md:ml-auto short:ml-auto"
+            onClick={toggle}
+          >
             {theme === 'dark' ? <Sun size={19} strokeWidth={2.4} /> : <Moon size={19} strokeWidth={2.4} />}
           </IconButton>
         </div>

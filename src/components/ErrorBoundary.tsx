@@ -17,7 +17,11 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
     if (!this.state.failed) return this.props.children
     return (
       <div className="flex h-dvh">
-        <Trouble title="Something broke on this page" detail="Your tasks are safe on the server. Reload to pick up where you left off." onRetry={() => window.location.reload()} />
+        <Trouble
+          title="Something broke on this page"
+          detail="Your tasks are safe on the server. Reload to pick up where you left off."
+          onRetry={() => window.location.reload()}
+        />
       </div>
     )
   }

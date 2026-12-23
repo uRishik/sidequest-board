@@ -4,7 +4,9 @@ import { supabase } from '@/lib/supabase'
  * True when this browser has no saved session. Read once at startup, so a new
  * guest sees the welcome at once and a returning one sees their board load.
  */
-export const isFirstVisit = !Object.keys(readStorage()).some((key) => key.startsWith('sb-') && key.endsWith('-auth-token'))
+export const isFirstVisit = !Object.keys(readStorage()).some(
+  (key) => key.startsWith('sb-') && key.endsWith('-auth-token'),
+)
 
 function readStorage(): Record<string, unknown> {
   try {

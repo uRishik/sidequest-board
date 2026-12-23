@@ -1,11 +1,27 @@
 import { useEffect } from 'react'
-import { onlineManager, useMutation, useQuery, useQueryClient, type QueryClient, type QueryKey } from '@tanstack/react-query'
+import {
+  onlineManager,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+  type QueryKey,
+} from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { explain, isConnectionError } from '@/lib/errors'
 import type { PositionChange } from '@/lib/ordering'
 import { supabase } from '@/lib/supabase'
 import * as api from './api'
-import { oldestFirst, type Color, type Comment, type NewTask, type SampleBoard, type Tag, type Task, type TaskPatch } from './types'
+import {
+  oldestFirst,
+  type Color,
+  type Comment,
+  type NewTask,
+  type SampleBoard,
+  type Tag,
+  type Task,
+  type TaskPatch,
+} from './types'
 
 const keys = {
   tasks: ['tasks'] as const,
@@ -112,14 +128,16 @@ function patchTask(client: QueryClient, id: string, patch: TaskPatch): () => voi
   const before = client.getQueryData<Task[]>(keys.tasks)?.find((t) => t.id === id)
   if (!before) return () => {}
   editTask(client, id, (t) => ({ ...t, ...patch }))
-  const original = Object.fromEntries(
-    Object.keys(patch).map((k) => [k, before[k as keyof TaskPatch]]),
-  ) as TaskPatch
+  const original = Object.fromEntries(Object.keys(patch).map((k) => [k, before[k as keyof TaskPatch]])) as TaskPatch
   return () => editTask(client, id, (t) => ({ ...t, ...original }))
 }
 
 /** Adds an item to a cached list, oldest first; the undo removes it again. */
-function addTo<T extends { id: string; created_at: string }>(client: QueryClient, key: readonly unknown[], item: T): () => void {
+function addTo<T extends { id: string; created_at: string }>(
+  client: QueryClient,
+  key: readonly unknown[],
+  item: T,
+): () => void {
   client.setQueryData<T[]>(key, (items) => [...(items ?? []), item].toSorted(oldestFirst))
   return () => client.setQueryData<T[]>(key, (items) => items?.filter((i) => i.id !== item.id))
 }
@@ -130,7 +148,10 @@ function removeFrom<T extends { id: string }>(client: QueryClient, key: readonly
   const index = items.findIndex((i) => i.id === id)
   const removed = items[index]
   if (!removed) return () => {}
-  client.setQueryData<T[]>(key, items.filter((i) => i.id !== id))
+  client.setQueryData<T[]>(
+    key,
+    items.filter((i) => i.id !== id),
+  )
   return () => client.setQueryData<T[]>(key, (now) => now?.toSpliced(index, 0, removed))
 }
 
@@ -186,7 +207,6 @@ export function useDeleteTask() {
     toast('Task deleted', { duration: 8000, action: { label: 'Undo', onClick: () => restore(task) } })
   }
 }
-
 
 const LINK_FIELD = { members: 'assigneeIds', labels: 'labelIds' } as const
 
@@ -289,7 +309,9 @@ export const useDealBoard = () =>
     send: api.createBoard,
     failed: 'Sample board not saved',
     apply: (client, board) => {
-      const before = [keys.tasks, keys.tags('members'), keys.tags('labels')].map((key) => [key, client.getQueryData(key)] as const)
+      const before = [keys.tasks, keys.tags('members'), keys.tags('labels')].map(
+        (key) => [key, client.getQueryData(key)] as const,
+      )
       const now = new Date().toISOString()
       const commentsOn = (id: string) => board.comments.filter((c) => c.task_id === id)
       client.setQueryData<Tag[]>(keys.tags('members'), (tags) => [...(tags ?? []), ...board.members])

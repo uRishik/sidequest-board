@@ -15,13 +15,18 @@ function FieldButton({ className, ...props }: ComponentProps<'button'>) {
   return (
     <button
       type="button"
-      className={clsx('inline-flex min-h-8 max-w-full items-center gap-2 rounded-lg px-2 text-left hover:bg-field data-[state=open]:bg-field', className)}
+      className={clsx(
+        'inline-flex min-h-8 max-w-full items-center gap-2 rounded-lg px-2 text-left hover:bg-field data-[state=open]:bg-field',
+        className,
+      )}
       {...props}
     />
   )
 }
 
-const Hint = ({ children }: { children: ReactNode }) => <span className="flex items-center gap-2 text-ink-3">{children}</span>
+const Hint = ({ children }: { children: ReactNode }) => (
+  <span className="flex items-center gap-2 text-ink-3">{children}</span>
+)
 
 /** Says which field it is, then its value, so the spoken name matches the screen. */
 const Name = ({ children }: { children: string }) => <span className="sr-only">{children}: </span>
@@ -41,9 +46,11 @@ export function StatusField({ value, onChange, prominent }: StatusFieldProps) {
         <button
           type="button"
           data-tone={STATUS_TONES[value]}
-          className={prominent
-            ? 'poster-type -ml-2 inline-flex h-10 items-center gap-2.5 rounded-lg px-2 text-xl hover:bg-ink/10'
-            : 'inline-flex h-8 items-center gap-2 rounded-lg bg-tone-soft px-2.5 font-medium text-tone-text hover:brightness-97'}
+          className={
+            prominent
+              ? 'poster-type -ml-2 inline-flex h-10 items-center gap-2.5 rounded-lg px-2 text-xl hover:bg-ink/10'
+              : 'inline-flex h-8 items-center gap-2 rounded-lg bg-tone-soft px-2.5 font-medium text-tone-text hover:brightness-97'
+          }
         >
           <Name>Status</Name>
           <StatusGlyph status={value} size={prominent ? 20 : undefined} />
@@ -109,14 +116,18 @@ export function DueField({ task, onChange }: DueFieldProps) {
               <span className={clsx(urgent && 'text-ink-3')}>{longDate(value)}</span>
             </>
           ) : (
-            <Hint><CalendarDays size={16} aria-hidden /> Set a date</Hint>
+            <Hint>
+              <CalendarDays size={16} aria-hidden /> Set a date
+            </Hint>
           )}
         </FieldButton>
       }
     >
       <div role="radiogroup" aria-label="Due date">
         {quickDates(today).map((option) => (
-          <Option key={option.label} selected={option.value === value} onSelect={() => onChange(option.value)}>{option.label}</Option>
+          <Option key={option.label} selected={option.value === value} onSelect={() => onChange(option.value)}>
+            {option.label}
+          </Option>
         ))}
       </div>
       <div className="mt-1.5 flex flex-col gap-1.5 border-t border-line p-1 pt-2.5">
@@ -133,7 +144,11 @@ export function DueField({ task, onChange }: DueFieldProps) {
         />
         {value && (
           <MenuClose asChild>
-            <button type="button" onClick={() => onChange(null)} className="flex h-9 items-center gap-2 rounded-lg px-2 text-ink-2 hover:bg-field">
+            <button
+              type="button"
+              onClick={() => onChange(null)}
+              className="flex h-9 items-center gap-2 rounded-lg px-2 text-ink-2 hover:bg-field"
+            >
               <X size={16} aria-hidden /> Remove due date
             </button>
           </MenuClose>
@@ -159,10 +174,14 @@ export function TagField({ table, selected, onToggle }: TagFieldProps) {
         <FieldButton className="flex-wrap py-1">
           <Name>{people ? 'Assignees' : 'Labels'}</Name>
           {chosen.map((tag) => (
-            <span key={tag.id} className="flex max-w-full items-center gap-1.5"><TagView table={table} tag={tag} /></span>
+            <span key={tag.id} className="flex max-w-full items-center gap-1.5">
+              <TagView table={table} tag={tag} />
+            </span>
           ))}
           {chosen.length === 0 && (
-            <Hint><Plus size={16} aria-hidden /> {people ? 'Assign' : 'Label'}</Hint>
+            <Hint>
+              <Plus size={16} aria-hidden /> {people ? 'Assign' : 'Label'}
+            </Hint>
           )}
         </FieldButton>
       }

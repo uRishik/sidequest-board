@@ -30,7 +30,8 @@ import { useTheme } from '@/lib/theme'
 import { openHome, updateSearch, useSearch } from '@/lib/url'
 import { useToday } from '@/lib/useToday'
 
-type Popup = { kind: 'new'; status: Status; title: string } | { kind: 'manage'; table: TagTable } | { kind: 'shortcuts' }
+type Popup =
+  { kind: 'new'; status: Status; title: string } | { kind: 'manage'; table: TagTable } | { kind: 'shortcuts' }
 
 const openTask = (id: string) => updateSearch((p) => p.set('task', id), 'push')
 const closeTask = () => updateSearch((p) => p.delete('task'))
@@ -97,8 +98,15 @@ export function Workspace({ dealtFrom, startAdding }: WorkspaceProps) {
 
   function quickAdd(status: Status, title: string, lastPosition: string | null) {
     const task: NewTask = {
-      id: crypto.randomUUID(), title, status, position: bottomPosition(lastPosition),
-      description: '', priority: 'normal', due_date: null, assigneeIds: [], labelIds: [],
+      id: crypto.randomUUID(),
+      title,
+      status,
+      position: bottomPosition(lastPosition),
+      description: '',
+      priority: 'normal',
+      due_date: null,
+      assigneeIds: [],
+      labelIds: [],
     }
     create(task)
     explainIfHidden(task)
@@ -111,20 +119,54 @@ export function Workspace({ dealtFrom, startAdding }: WorkspaceProps) {
           <Brand onOpen={() => void changeScene(openHome)} />
           {ready && tasks.length > 0 && (
             <div className="order-last flex w-full min-w-0 lg:order-none lg:w-auto lg:flex-1 short:order-none short:w-auto short:flex-1">
-              <ScoreTrack tasks={tasks} overdueOnly={filters.due === 'overdue'} onToggleOverdue={() => setFilters({ due: filters.due === 'overdue' ? null : 'overdue' })} />
+              <ScoreTrack
+                tasks={tasks}
+                overdueOnly={filters.due === 'overdue'}
+                onToggleOverdue={() => setFilters({ due: filters.due === 'overdue' ? null : 'overdue' })}
+              />
             </div>
           )}
           <div className="ml-auto flex min-h-9 items-center gap-1">
-            <TeamTokens members={members} selected={filters.assignees} onChange={(assignees) => setFilters({ assignees })} onManage={() => setPopup({ kind: 'manage', table: 'members' })} />
-            <IconButton label="Search and filter" className="md:hidden short:grid!" aria-expanded={filtersOpen || filtering} disabled={!ready} onClick={() => setFiltersOpen(!filtersOpen)}>
+            <TeamTokens
+              members={members}
+              selected={filters.assignees}
+              onChange={(assignees) => setFilters({ assignees })}
+              onManage={() => setPopup({ kind: 'manage', table: 'members' })}
+            />
+            <IconButton
+              label="Search and filter"
+              className="md:hidden short:grid!"
+              aria-expanded={filtersOpen || filtering}
+              disabled={!ready}
+              onClick={() => setFiltersOpen(!filtersOpen)}
+            >
               <ListFilter size={19} />
             </IconButton>
-            <IconButton label="Manage team" disabled={!ready} onClick={() => setPopup({ kind: 'manage', table: 'members' })}><UserRoundPlus size={18} /></IconButton>
-            <IconButton label="Keyboard shortcuts" shortcut="?" className="max-md:hidden pointer-coarse:hidden" onClick={() => setPopup({ kind: 'shortcuts' })}><Keyboard size={18} /></IconButton>
+            <IconButton
+              label="Manage team"
+              disabled={!ready}
+              onClick={() => setPopup({ kind: 'manage', table: 'members' })}
+            >
+              <UserRoundPlus size={18} />
+            </IconButton>
+            <IconButton
+              label="Keyboard shortcuts"
+              shortcut="?"
+              className="max-md:hidden pointer-coarse:hidden"
+              onClick={() => setPopup({ kind: 'shortcuts' })}
+            >
+              <Keyboard size={18} />
+            </IconButton>
             <IconButton label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'} onClick={toggleTheme}>
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </IconButton>
-            <Button variant="primary" className="ml-1.5 max-md:px-2.5" disabled={!ready} onClick={() => setPopup(newTask())} aria-keyshortcuts="n">
+            <Button
+              variant="primary"
+              className="ml-1.5 max-md:px-2.5"
+              disabled={!ready}
+              onClick={() => setPopup(newTask())}
+              aria-keyshortcuts="n"
+            >
               <Plus size={17} strokeWidth={2.5} aria-hidden /> <span className="max-md:sr-only">New task</span>
             </Button>
           </div>
@@ -134,20 +176,38 @@ export function Workspace({ dealtFrom, startAdding }: WorkspaceProps) {
       <main className="relative mx-auto flex min-h-0 w-full max-w-[1720px] flex-1 flex-col pt-2 md:pt-4 short:pt-1">
         {tasksQuery.isPending && <BoardSkeleton />}
         {tasksQuery.isError && !tasksQuery.data && (
-          <Trouble title="Your tasks could not be loaded" detail={explain(tasksQuery.error)} onRetry={() => void tasksQuery.refetch()} busy={tasksQuery.isFetching} />
+          <Trouble
+            title="Your tasks could not be loaded"
+            detail={explain(tasksQuery.error)}
+            onRetry={() => void tasksQuery.refetch()}
+            busy={tasksQuery.isFetching}
+          />
         )}
         {tasksQuery.data && (
           <>
             {tasks.length > 0 && (
               <FilterBar
-                filters={filters} onChange={setFilters} onClear={clearFilters} members={members} labels={labels} shown={shown}
+                filters={filters}
+                onChange={setFilters}
+                onClear={clearFilters}
+                members={members}
+                labels={labels}
+                shown={shown}
                 onManageLabels={() => setPopup({ kind: 'manage', table: 'labels' })}
                 open={filtersOpen || filtering}
               />
             )}
             <Board
-              tasks={tasks} isVisible={isVisible} members={members} labels={labels} dealtFrom={dealtFrom}
-              adding={adding} onAdding={setAdding} onAdd={quickAdd} onDetails={(status, title) => setPopup(newTask(status, title))} onOpen={openTask}
+              tasks={tasks}
+              isVisible={isVisible}
+              members={members}
+              labels={labels}
+              dealtFrom={dealtFrom}
+              adding={adding}
+              onAdding={setAdding}
+              onAdd={quickAdd}
+              onDetails={(status, title) => setPopup(newTask(status, title))}
+              onOpen={openTask}
             />
             {filtering && shown === 0 && tasks.length > 0 && <NoMatches onClear={clearFilters} />}
           </>
@@ -158,7 +218,15 @@ export function Workspace({ dealtFrom, startAdding }: WorkspaceProps) {
         {open && <TaskPanel key={open.id} task={open} tasks={tasks} onClose={closeTask} />}
       </Dialog.Root>
       <Dialog.Root open={popup !== null} onOpenChange={(next) => !next && setPopup(null)}>
-        {popup?.kind === 'new' && <NewTaskDialog status={popup.status} title={popup.title} tasks={tasks} onCreated={explainIfHidden} onClose={() => setPopup(null)} />}
+        {popup?.kind === 'new' && (
+          <NewTaskDialog
+            status={popup.status}
+            title={popup.title}
+            tasks={tasks}
+            onCreated={explainIfHidden}
+            onClose={() => setPopup(null)}
+          />
+        )}
         {popup?.kind === 'manage' && <TagManager table={popup.table} tasks={tasks} />}
         {popup?.kind === 'shortcuts' && <Shortcuts />}
       </Dialog.Root>

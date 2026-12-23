@@ -11,11 +11,26 @@ export const STATUS_TONES: Record<Status, string> = {
 /** Each status has its own shape as well as its own colour. */
 export function StatusGlyph({ status, size = 16, className }: { status: Status; size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden data-tone={STATUS_TONES[status]} className={clsx('glyph', className)} style={{ flexShrink: 0 }}>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden
+      data-tone={STATUS_TONES[status]}
+      className={clsx('glyph', className)}
+      style={{ flexShrink: 0 }}
+    >
       {status === 'done' ? (
         <>
           <circle cx="8" cy="8" r="8" fill="var(--tone)" />
-          <path d="m4.6 8.3 2.3 2.3 4.6-5" stroke="var(--check, #fff)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="m4.6 8.3 2.3 2.3 4.6-5"
+            stroke="var(--check, #fff)"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </>
       ) : (
         <>
@@ -30,8 +45,15 @@ export function StatusGlyph({ status, size = 16, className }: { status: Status; 
 
 const PIPS: Record<Priority, [number, number][]> = {
   low: [[8, 8]],
-  normal: [[5, 11], [11, 5]],
-  high: [[4.4, 11.6], [8, 8], [11.6, 4.4]],
+  normal: [
+    [5, 11],
+    [11, 5],
+  ],
+  high: [
+    [4.4, 11.6],
+    [8, 8],
+    [11.6, 4.4],
+  ],
 }
 
 /**
@@ -42,7 +64,16 @@ export function PriorityDie({ priority, size = 16 }: { priority: Priority; size?
   const high = priority === 'high'
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden style={{ flexShrink: 0 }}>
-      <rect x="0.75" y="0.75" width="14.5" height="14.5" rx="4" fill={high ? 'var(--ink)' : 'none'} stroke={high ? 'var(--ink)' : 'var(--ink-3)'} strokeWidth="1.5" />
+      <rect
+        x="0.75"
+        y="0.75"
+        width="14.5"
+        height="14.5"
+        rx="4"
+        fill={high ? 'var(--ink)' : 'none'}
+        stroke={high ? 'var(--ink)' : 'var(--ink-3)'}
+        strokeWidth="1.5"
+      />
       {PIPS[priority].map(([cx, cy]) => (
         <circle key={cx} cx={cx} cy={cy} r="1.6" fill={high ? 'var(--card)' : 'var(--ink-3)'} />
       ))}
@@ -56,7 +87,13 @@ export function Logo({ size = 28 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden style={{ flexShrink: 0 }}>
       <rect x="2" y="5" width="28" height="26" rx="7" fill="var(--logo-edge, #c78a00)" />
       <rect x="2" y="1" width="28" height="26" rx="7" fill="var(--logo, #ffc21f)" />
-      <path d="M20.5 7.5h-6a3.25 3.25 0 0 0 0 6.5h3a3.25 3.25 0 0 1 0 6.5h-6" fill="none" stroke="var(--logo-ink, #15123a)" strokeWidth="3" strokeLinecap="round" />
+      <path
+        d="M20.5 7.5h-6a3.25 3.25 0 0 0 0 6.5h3a3.25 3.25 0 0 1 0 6.5h-6"
+        fill="none"
+        stroke="var(--logo-ink, #15123a)"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
       <circle cx="21.5" cy="7.5" r="3" fill="var(--logo-ink, #15123a)" />
     </svg>
   )

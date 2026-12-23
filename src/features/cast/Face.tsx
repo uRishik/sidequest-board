@@ -2,7 +2,15 @@ import { memo, type CSSProperties, type ReactNode } from 'react'
 import clsx from 'clsx'
 import { INK, PAPER, PARTS, spotOf, type Hairdo, type Look, type Mood, type Part } from './moods'
 
-const star = <path d="M0-50 14-17 50-14 23 10 31 45 0 26-31 45-23 10-50-14-14-17Z" fill={PAPER.yellow} stroke={INK} strokeWidth="7" strokeLinejoin="round" />
+const star = (
+  <path
+    d="M0-50 14-17 50-14 23 10 31 45 0 26-31 45-23 10-50-14-14-17Z"
+    fill={PAPER.yellow}
+    stroke={INK}
+    strokeWidth="7"
+    strokeLinejoin="round"
+  />
+)
 
 /** What each hairdo puts behind the head, over the forehead and on top. */
 const HAIRDOS: Record<Hairdo, { back: string; fringe: string; tuft: string }> = {
@@ -23,7 +31,8 @@ const HAIRDOS: Record<Hairdo, { back: string; fringe: string; tuft: string }> = 
   },
   curls: {
     back: 'M-120-150A46 46 0 0 0-172-80 46 46 0 0 0-178-4 46 46 0 0 0-168 72 46 46 0 0 0-96 128H96A46 46 0 0 0 168 72 46 46 0 0 0 178-4 46 46 0 0 0 172-80 46 46 0 0 0 120-150Z',
-    fringe: 'M-122 2A40 40 0 0 1-112-68 42 42 0 0 1-52-110 46 46 0 0 1 28-118 44 44 0 0 1 96-82 42 42 0 0 1 122 2 32 32 0 0 1 66 6 36 36 0 0 1 4 6 36 36 0 0 1-60 6 32 32 0 0 1-122 2Z',
+    fringe:
+      'M-122 2A40 40 0 0 1-112-68 42 42 0 0 1-52-110 46 46 0 0 1 28-118 44 44 0 0 1 96-82 42 42 0 0 1 122 2 32 32 0 0 1 66 6 36 36 0 0 1 4 6 36 36 0 0 1-60 6 32 32 0 0 1-122 2Z',
     tuft: 'M-6-34A38 38 0 1 1 70-34 38 38 0 1 1-6-34Z',
   },
   spikes: {
@@ -48,17 +57,35 @@ const cut = (look: Look): Record<Part, ReactNode> => {
   const stripe = look.shirt === 'cobalt' || look.shirt === 'tomato' ? PAPER.white : INK
   return {
     hairBack: <path d={hairdo.back} fill={hair} />,
-    neck: <><path d="M-46-50H46V34Q0 62-46 34Z" fill={far} /><path d="M-46-50H46L-46 24Z" fill={INK} opacity="0.22" /></>,
+    neck: (
+      <>
+        <path d="M-46-50H46V34Q0 62-46 34Z" fill={far} />
+        <path d="M-46-50H46L-46 24Z" fill={INK} opacity="0.22" />
+      </>
+    ),
     body: (
       <>
         <path d="M-185 150C-180 40-80 40-60-30H60C80 40 180 40 185 150V260H-185Z" fill={PAPER[look.shirt]} />
-        <path d="M-122 38Q0 78 122 38L148 62Q0 108-148 62ZM-166 88Q0 138 166 88L178 116Q0 168-178 116ZM-185 146Q0 198 185 146V178Q0 230-185 178Z" fill={stripe} />
+        <path
+          d="M-122 38Q0 78 122 38L148 62Q0 108-148 62ZM-166 88Q0 138 166 88L178 116Q0 168-178 116ZM-185 146Q0 198 185 146V178Q0 230-185 178Z"
+          fill={stripe}
+        />
       </>
     ),
-    ear: <><path d="M0-38A38 38 0 0 0 0 38Z" fill={far} /><path d="M-6-18A18 18 0 0 0-6 18Z" fill={INK} /></>,
+    ear: (
+      <>
+        <path d="M0-38A38 38 0 0 0 0 38Z" fill={far} />
+        <path d="M-6-18A18 18 0 0 0-6 18Z" fill={INK} />
+      </>
+    ),
     ring: <circle r="17" fill={accent} />,
     headFar: <path d="M-60-170H20A120 120 0 0 1 140-50V40L62 176H-22Z" fill={far} />,
-    headNear: <path d="M6-170H-22A118 118 0 0 0-140-52V58A118 118 0 0 0-22 176H4L22 140 38 116 24 98 42 76 26 58 78 44 16-52Z" fill={near} />,
+    headNear: (
+      <path
+        d="M6-170H-22A118 118 0 0 0-140-52V58A118 118 0 0 0-22 176H4L22 140 38 116 24 98 42 76 26 58 78 44 16-52Z"
+        fill={near}
+      />
+    ),
     cheek: <circle r="26" fill={accent} />,
     // A beret goes with the shirt, not with the hair.
     fringe: <path d={hairdo.fringe} fill={look.hairdo === 'beret' ? PAPER[look.shirt] : hair} />,
@@ -67,17 +94,25 @@ const cut = (look: Look): Record<Part, ReactNode> => {
       <g className="eye">
         <path d="M-58 0Q0-58 58 0 0 58-58 0Z" fill={INK} />
         <path d="M-46 0Q0-42 46 0 0 42-46 0Z" fill={PAPER.white} />
-        <g className="pupil"><circle r="19" fill={PAPER[look.iris]} /><circle r="10" fill={INK} /></g>
+        <g className="pupil">
+          <circle r="19" fill={PAPER[look.iris]} />
+          <circle r="10" fill={INK} />
+        </g>
       </g>
     ),
     eyeFar: (
       <g className="eye">
         <circle r="42" fill={INK} />
         <circle r="33" fill={PAPER.white} />
-        <g className="pupil"><circle r="17" fill={INK} /><circle cx="6" cy="-6" r="5" fill={PAPER.white} /></g>
+        <g className="pupil">
+          <circle r="17" fill={INK} />
+          <circle cx="6" cy="-6" r="5" fill={PAPER.white} />
+        </g>
       </g>
     ),
-    lidNear: <path d="M-54-6Q0 34 54-6L50 10Q0 50-50 10ZM-34 20l-12 22 14-6zM0 28l-4 26 12-6zM34 20l8 24-18-14z" fill={INK} />,
+    lidNear: (
+      <path d="M-54-6Q0 34 54-6L50 10Q0 50-50 10ZM-34 20l-12 22 14-6zM0 28l-4 26 12-6zM34 20l8 24-18-14z" fill={INK} />
+    ),
     lidFar: <path d="M-42-6Q0 28 42-6L38 9Q0 43-38 9ZM-20 18l-8 22 14-8zM20 18l12 20-20-8z" fill={INK} />,
     starNear: star,
     starFar: star,
@@ -96,7 +131,11 @@ const cut = (look: Look): Record<Part, ReactNode> => {
 }
 
 /** Which way each piece flies when the portrait comes apart: evenly round the clock. */
-const AWAY = PARTS.map((_, n) => ({ '--n': n, '--away-x': Math.round(Math.cos(n * 2.4) * 100), '--away-y': Math.round(Math.sin(n * 2.4) * 100) }))
+const AWAY = PARTS.map((_, n) => ({
+  '--n': n,
+  '--away-x': Math.round(Math.cos(n * 2.4) * 100),
+  '--away-y': Math.round(Math.sin(n * 2.4) * 100),
+}))
 
 interface FaceProps {
   mood: Mood

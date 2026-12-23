@@ -16,7 +16,8 @@ interface TeamTokensProps {
 export function TeamTokens({ members, selected, onChange, onManage }: TeamTokensProps) {
   const shown = members.length > MOST ? members.slice(0, MOST - 1) : members
   const hidden = members.length - shown.length
-  const toggle = (id: string) => onChange(selected.includes(id) ? selected.filter((other) => other !== id) : [...selected, id])
+  const toggle = (id: string) =>
+    onChange(selected.includes(id) ? selected.filter((other) => other !== id) : [...selected, id])
 
   return (
     <ul aria-label="Team" className="flex items-center gap-1 max-lg:hidden">
@@ -38,9 +39,19 @@ export function TeamTokens({ members, selected, onChange, onManage }: TeamTokens
       ))}
       {hidden > 0 && (
         <li>
-          <Tip text={members.slice(shown.length).map((m) => m.name).join(', ')}>
-            <button type="button" onClick={onManage} className="grid size-8 place-items-center rounded-full bg-card text-xs font-semibold text-ink-2 hover:text-ink">
-              +{hidden}<span className="sr-only"> more teammates</span>
+          <Tip
+            text={members
+              .slice(shown.length)
+              .map((m) => m.name)
+              .join(', ')}
+          >
+            <button
+              type="button"
+              onClick={onManage}
+              className="grid size-8 place-items-center rounded-full bg-card text-xs font-semibold text-ink-2 hover:text-ink"
+            >
+              +{hidden}
+              <span className="sr-only"> more teammates</span>
             </button>
           </Tip>
         </li>

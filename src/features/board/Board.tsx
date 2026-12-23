@@ -30,8 +30,22 @@ interface BoardProps {
   onOpen: (id: string) => void
 }
 
-export function Board({ tasks, isVisible, members, labels, dealtFrom, adding, onAdding, onAdd, onDetails, onOpen }: BoardProps) {
-  const { columns, layout, byId, held, target, landedId, announcement, onCardKey, context } = useBoardDrag(tasks, isVisible)
+export function Board({
+  tasks,
+  isVisible,
+  members,
+  labels,
+  dealtFrom,
+  adding,
+  onAdding,
+  onAdd,
+  onDetails,
+  onOpen,
+}: BoardProps) {
+  const { columns, layout, byId, held, target, landedId, announcement, onCardKey, context } = useBoardDrag(
+    tasks,
+    isVisible,
+  )
   const scroller = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
@@ -70,7 +84,11 @@ export function Board({ tasks, isVisible, members, labels, dealtFrom, adding, on
         ))}
       </div>
       <DragOverlay dropAnimation={DROP}>
-        {held && <HeldTile><TaskCard task={held} members={members} labels={labels} /></HeldTile>}
+        {held && (
+          <HeldTile>
+            <TaskCard task={held} members={members} labels={labels} />
+          </HeldTile>
+        )}
       </DragOverlay>
       <p id="card-help" className="sr-only">
         Press Enter to open. Use the arrow keys to go to another task, or Shift and an arrow key to move this one.

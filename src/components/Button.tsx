@@ -68,7 +68,11 @@ export function Tip({ text, shortcut, children }: { text: string; shortcut?: str
           className="pop-in z-60 flex items-center gap-1.5 rounded-md bg-ink px-2 py-1 text-xs font-medium text-table"
         >
           {text}
-          {shortcut && <kbd aria-hidden className="rounded-sm bg-table/20 px-1 font-sans">{shortcut}</kbd>}
+          {shortcut && (
+            <kbd aria-hidden className="rounded-sm bg-table/20 px-1 font-sans">
+              {shortcut}
+            </kbd>
+          )}
         </Tooltip.Content>
       </Tooltip.Portal>
     </Tooltip.Root>
